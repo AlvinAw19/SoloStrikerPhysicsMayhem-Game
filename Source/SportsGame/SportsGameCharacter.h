@@ -68,5 +68,24 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	UPROPERTY(EditAnywhere)
+	float KickOffset = 100;
+	UPROPERTY(EditAnywhere)
+	float KickPower = 5000;
+	UPROPERTY(EditAnywhere)
+	float SprintAmount = 500;
+
+	UPROPERTY(EditAnywhere)
+	UInputAction* KickAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* SprintAction;
+
+	UFUNCTION()
+	void Kick();
+	UFUNCTION()
+	void SprintStart();
+	UFUNCTION()
+	void SprintEnd();
 };
 
