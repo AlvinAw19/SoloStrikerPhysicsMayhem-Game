@@ -10,7 +10,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6fc33aef-1b3e-4919-9fb2-07cb7f6e9c1b" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Ball.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Ball.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/Source/SportsGame/Enemy.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Enemy.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -42,7 +43,7 @@
     ".NET Project.AutomationTool.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "Merging master",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -142,7 +143,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1744356808085</updated>
-      <workItem from="1744356809630" duration="1726000" />
+      <workItem from="1744356809630" duration="1957000" />
     </task>
     <servers />
   </component>
