@@ -3,6 +3,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Enemy.h"
+#include "EnemySpawner.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Components/CapsuleComponent.h"
 
 // Sets default values
 AEnemy::AEnemy()
@@ -20,7 +23,11 @@ void AEnemy::BeginPlay()
 	Super::BeginPlay();
 	Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
     GetCharacterMovement()->bOrientRotationToMovement = true;
-
+	AActor* Spawner = UGameplayStatics::GetActorOfClass(GetWorld(), AEnemySpawner::StaticClass());
+	if (Spawner)
+	{
+		SpawnerBounds = Cast<AEnemySpawner>(Spawner)->SpawnBounds;
+	}
 }
 
 // Called every frame
@@ -40,5 +47,33 @@ void AEnemy::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+}
+
+void AEnemy::Ragdoll()
+{
+	GetMesh()->SetCollisionProfileName("Ragdoll");
+	GetMesh()->SetSimulatePhysics(true);
+	GetCapsuleComponent()->SetCollisionProfileName("NoCollision");
+	GetWorld()->GetTimerManager().SetTimer(RagdollTimerHandle, this, &AEnemy::StopRagdoll, RagdollTime);
+}
+
+void AEnemy::StopRagdoll()
+{
+	if (SpawnerBounds)
+	{
+		if (!UKismetMathLibrary::IsPointInBox(GetMesh()->GetComponentLocation(), SpawnerBounds->GetComponentLocation(), SpawnerBounds->GetScaledBoxExtent()))
+		{
+			Destroy();
+			return;
+		}
+	}
+	GetMesh()->SetSimulatePhysics(false);
+	GetMesh()->SetCollisionProfileName("CharacterMesh");
+	GetCapsuleComponent()->SetWorldLocation(GetMesh()->GetSocketLocation("pelvis"));
+	GetMesh()->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetIncludingScale);
+	GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-88), FRotator(0,-90,0));
+	GetCapsuleComponent()->SetCollisionProfileName("Pawn");
+	//Increase this is enemy sticking in the ground on un-ragdoll
+	AddActorLocalOffset(FVector(0,0,50));
 }
 

@@ -123,7 +123,12 @@ void ASportsGameCharacter::Kick()
 			AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 			if (Enemy)
 			{
-				// Leave empty for now
+				Enemy->Ragdoll();
+				FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
+				LaunchDirection.Normalize();
+				LaunchDirection *= 3;
+				LaunchDirection += FVector::UpVector;
+				Enemy->GetMesh()->AddImpulse(LaunchDirection*KickPower);
 			}
 		}
 	}

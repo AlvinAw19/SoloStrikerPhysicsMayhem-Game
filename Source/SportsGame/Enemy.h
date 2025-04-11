@@ -4,6 +4,7 @@
 
 #include "Ball.h"
 #include "CoreMinimal.h"
+#include "Components/BoxComponent.h"
 #include "GameFramework/Character.h"
 #include "Enemy.generated.h"
 
@@ -29,4 +30,15 @@ public:
 
 	UPROPERTY()
 	ABall* Ball;
+
+	UPROPERTY(EditAnywhere)
+	float RagdollTime =5;
+	FTimerHandle RagdollTimerHandle;
+
+	UPROPERTY()
+	UBoxComponent* SpawnerBounds;
+
+	void Ragdoll();
+	UFUNCTION()
+	void StopRagdoll();
 };
