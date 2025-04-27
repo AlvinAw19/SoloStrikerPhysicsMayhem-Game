@@ -123,7 +123,6 @@ public:
     void ReduceStamina(float Amount);
 
 	UPROPERTY(EditAnywhere)
-	TSubclassOf<UHitTextUI> HitTextClass
-   ;
+	TSubclassOf<UHitTextUI> HitTextClass;
 };
 

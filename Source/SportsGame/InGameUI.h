@@ -30,6 +30,7 @@ public:
 	UPROPERTY()
 	ASportsGameCharacter* Player;
 	void UpdateValues();
+	void UpdateDistanceValues();
 
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* PlayerScoreText;
@@ -39,4 +40,7 @@ public:
 	ASportsGameState* GameState;
 
 	virtual void NativeConstruct() override;
+	
+    UPROPERTY(meta = (BindWidget))
+	UTextBlock* DistanceText;
 };

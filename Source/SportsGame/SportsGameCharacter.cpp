@@ -121,12 +121,12 @@ void ASportsGameCharacter::Kick()
 				ABall* Ball = Cast<ABall>(Hit.GetActor());
 				if (Ball)
 				{
+					Ball->LastTouch = this;
 					FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
 					LaunchDirection.Normalize();
 					LaunchDirection *= 3;
 					LaunchDirection += FVector::UpVector;
 					Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
-					Ball->LastTouch = this;
 				}
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
@@ -232,6 +232,7 @@ void ASportsGameCharacter::StartStaminaRegen()
 void ASportsGameCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	InGameUI -> UpdateDistanceValues();
 	if(bIsSprinting)
     {
 		ReduceStamina(StaminaRate * DeltaSeconds);

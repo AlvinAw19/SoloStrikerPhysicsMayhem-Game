@@ -3,6 +3,9 @@
 #include "SportsGameCharacter.h"
 #include "InGameUI.h"
 
+#include "Ball.h"
+#include "Kismet/GameplayStatics.h"
+
 void UInGameUI::UpdateValues()
 {
 	if (Player)
@@ -17,6 +20,33 @@ void UInGameUI::UpdateValues()
 	{
 		PlayerScoreText->SetText(FText::AsNumber(GameState->PlayerScore));
 		EnemyScoreText->SetText(FText::AsNumber(GameState->EnemyScore));
+	}
+}
+
+void UInGameUI::UpdateDistanceValues()
+{
+	ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
+	if (Ball && DistanceText)
+	{
+		float Distance = FVector::Dist(Player->GetActorLocation(), Ball->GetActorLocation());
+		DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), Distance)));
+
+		FSlateColor TextColor;
+
+		if (Distance < 300.f)
+		{
+			TextColor = FSlateColor(FLinearColor::Green);
+		}
+		else if (Distance < 600.f)
+		{
+			TextColor = FSlateColor(FLinearColor::Yellow);
+		}
+		else
+		{
+			TextColor = FSlateColor(FLinearColor::Red);
+		}
+
+		DistanceText->SetColorAndOpacity(TextColor);
 	}
 }
 
