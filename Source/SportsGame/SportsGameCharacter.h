@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "HitTextUI.h"
 #include "InGameUI.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
@@ -121,6 +122,8 @@ public:
     virtual void BeginPlay() override;
     void ReduceStamina(float Amount);
 
-	
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UHitTextUI> HitTextClass
+   ;
 };
 

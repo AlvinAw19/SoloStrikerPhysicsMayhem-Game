@@ -12,4 +12,16 @@ void UInGameUI::UpdateValues()
 		MaxStaminaText->SetText(FText::FromString(FString::FromInt(Player->MaxStamina)));
 		KickCooldownBar->SetPercent(Player->CurrentKickTimer/Player->KickCooldown);
 	}
+
+	if(GameState)
+	{
+		PlayerScoreText->SetText(FText::AsNumber(GameState->PlayerScore));
+		EnemyScoreText->SetText(FText::AsNumber(GameState->EnemyScore));
+	}
+}
+
+void UInGameUI::NativeConstruct()
+{
+	Super::NativeConstruct();
+	GameState = Cast<ASportsGameState>(GetWorld()->GetGameState());
 }

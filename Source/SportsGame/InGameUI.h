@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-// #include "SportsGameState.h"
+#include "SportsGameState.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
@@ -30,4 +30,13 @@ public:
 	UPROPERTY()
 	ASportsGameCharacter* Player;
 	void UpdateValues();
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* PlayerScoreText;
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyScoreText;
+	UPROPERTY()
+	ASportsGameState* GameState;
+
+	virtual void NativeConstruct() override;
 };

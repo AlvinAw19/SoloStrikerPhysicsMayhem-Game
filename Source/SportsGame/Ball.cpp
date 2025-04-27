@@ -36,3 +36,16 @@ void ABall::Tick(float DeltaTime)
 
 }
 
+void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+	FVector NormalImpulse, const FHitResult& Hit)
+{
+	if (OtherActor && OtherActor != this)
+	{
+		ACharacter* HitChar = Cast<ACharacter>(OtherActor);
+		if (HitChar)
+		{
+			LastTouch = HitChar;
+		}
+	}
+}
+
