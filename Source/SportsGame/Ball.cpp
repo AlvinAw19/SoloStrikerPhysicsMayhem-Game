@@ -21,6 +21,8 @@ void ABall::BeginPlay()
 {
 	Super::BeginPlay();
 	BallMesh -> SetSimulatePhysics(true);
+	BallMesh->OnComponentHit.AddDynamic(this, &ABall::OnHit);
+
 	TArray<AActor*> Enemies;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
 	for (int i = 0; i < Enemies.Num(); i++)

@@ -11,13 +11,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2b11109e-f4e5-431a-a26a-3a38a2886170" name="Changes" comment="">
+    <list default="true" id="eb46f37c-aa36-4ad4-8ac1-9b474db35eef" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/A/BZ/TRYLQHAPCM2GBLDYVTAT6T.uasset" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/C/PH/DTZBS3CQJW0FJWAW72EQPF.uasset" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyController.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyController.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/UI/BP_InGameUI.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/UI/BP_InGameUI.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/InGameUI.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/InGameUI.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/InGameUI.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/InGameUI.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Config/DefaultEngine.ini" beforeDir="false" afterPath="$PROJECT_DIR$/Config/DefaultEngine.ini" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Ball.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Ball.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGame.Build.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGame.Build.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SportsGame.uproject" beforeDir="false" afterPath="$PROJECT_DIR$/SportsGame.uproject" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,17 +33,16 @@
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Source/SportsGame/HitTextUI.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SportsGame/HitTextUI.h" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SportsGame/SportsGameState.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SportsGame/SportsGameState.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SportsGame/Ball.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SportsGame/Ball.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SportsGame/EnemyController.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SportsGame/EnemyController.h" root0="FORCE_HIGHLIGHTING" />
   </component>
-  <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 2
 }</component>
-  <component name="ProjectId" id="2wIWZg7ikIkhXgNpjG3c6FrLG1F" />
+  <component name="ProjectId" id="2wQZs0OIWH2IUjezEinekpDViMM" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -143,20 +147,19 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="2b11109e-f4e5-431a-a26a-3a38a2886170" name="Changes" comment="" />
-      <created>1745729624815</created>
+      <changelist id="eb46f37c-aa36-4ad4-8ac1-9b474db35eef" name="Changes" comment="" />
+      <created>1745975962259</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1745729624815</updated>
-      <workItem from="1745729626701" duration="9674000" />
-      <workItem from="1745742920676" duration="3035000" />
+      <updated>1745975962259</updated>
+      <workItem from="1745975965591" duration="1286000" />
+      <workItem from="1745977331927" duration="1286000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
-  <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
