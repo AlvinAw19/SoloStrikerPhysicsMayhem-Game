@@ -3,6 +3,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Enemy.h"
+#include "BrainComponent.h"
+#include "EnemyBTController.h"
 #include "EnemySpawner.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/CapsuleComponent.h"
@@ -43,8 +45,10 @@ void AEnemy::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 }
 
+
 void AEnemy::Ragdoll()
 {
+	Cast<AEnemyBTController>(GetController())->BrainComponent->PauseLogic("Ragdolling!");
 	GetMesh()->SetCollisionProfileName("Ragdoll");
 	GetMesh()->SetSimulatePhysics(true);
 	GetCapsuleComponent()->SetCollisionProfileName("NoCollision");
@@ -69,5 +73,6 @@ void AEnemy::StopRagdoll()
 	GetCapsuleComponent()->SetCollisionProfileName("Pawn");
 	//Increase this is enemy sticking in the ground on un-ragdoll
 	AddActorLocalOffset(FVector(0,0,50));
+	Cast<AEnemyBTController>(GetController())->BrainComponent->ResumeLogic("Moving Again!");
 }
 
