@@ -51,4 +51,8 @@ public:
     UPROPERTY()
 	APawn* TargetPlayer;
 
+	void UpdateStunCheck();
+	void StunPlayer();
+	UPROPERTY()
+	AActor* TargetBall;
 };

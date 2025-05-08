@@ -12,11 +12,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d9bbf614-2843-4b42-a33e-15e1e5edf131" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/encodings.xml" beforeDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SportsGame/StunTask.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SportsGame/StunTask.h" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/GenerateNewRandomLocationTask.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/GenerateNewRandomLocationTask.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBlackboard.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBlackboard.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,6 +32,10 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.h" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -141,7 +152,7 @@
       <option name="presentableId" value="Default" />
       <updated>1746688024093</updated>
       <workItem from="1746688026236" duration="3092000" />
-      <workItem from="1746694152638" duration="503000" />
+      <workItem from="1746694152638" duration="3803000" />
     </task>
     <servers />
   </component>

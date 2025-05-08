@@ -3,6 +3,10 @@
 
 #include "EnemyBTController.h"
 
+#include "Ball.h"
+#include "SportsGameCharacter.h"
+#include "SportsGameState.h"
+
 AEnemyBTController::AEnemyBTController()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -38,6 +42,10 @@ void AEnemyBTController::Tick(float DeltaSeconds)
 	{
 		BlackboardComponent->SetValueAsVector("PlayerPosition", TargetPlayer->GetActorLocation());
 	}
+	if (TargetBall)
+	{
+		BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
+	}
 }
 
 FRotator AEnemyBTController::GetControlRotation() const
@@ -61,18 +69,61 @@ void AEnemyBTController::GenerateNewRandomLocation()
 
 void AEnemyBTController::OnSensesUpdated(const TArray<AActor*>& UpdatedActors)
 {
+	TargetBall = nullptr;
+	BlackboardComponent->SetValueAsBool("ChaseBall", false);
+	
 	TargetPlayer = nullptr;
 	BlackboardComponent->SetValueAsBool("ChasePlayer", false);
 	for(AActor* Actor : UpdatedActors)
 	{
 		if(APawn* SensedPawn = Cast<APawn>(Actor))
 		{
+			if (ABall* SensedBall = Cast<ABall>(Actor))
+			{
+				TargetBall = SensedBall;
+				BlackboardComponent->SetValueAsBool("ChaseBall", true);
+				BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
+			}
+			
 			if(SensedPawn->IsPlayerControlled())
 			{
 				TargetPlayer = SensedPawn;
 				BlackboardComponent->SetValueAsBool("ChasePlayer", true);
 				BlackboardComponent->SetValueAsVector("PlayerPosition", TargetPlayer->GetActorLocation());
 			}
+		}
+	}
+}
+
+void AEnemyBTController::UpdateStunCheck()
+{
+	ASportsGameState* GameState = Cast<ASportsGameState>(GetWorld()->GetGameState());
+	if (GameState)
+	{
+		if (GameState->EnemyScore < GameState->PlayerScore)
+		{
+			if (TargetPlayer && GetPawn())
+			{
+				if (FVector::Dist(TargetPlayer->GetActorLocation(), GetPawn()->GetActorLocation()) < 100)
+				{
+					BlackboardComponent->SetValueAsBool("StunPossible", true);
+				}
+			}
+		}
+		else
+		{
+			BlackboardComponent->SetValueAsBool("StunPossible", false);
+		}
+	}
+}
+
+void AEnemyBTController::StunPlayer()
+{
+	if (TargetPlayer)
+	{
+		if (Cast<ASportsGameCharacter>(TargetPlayer))
+		{
+			Cast<ASportsGameCharacter>(TargetPlayer)->StartStun();
 		}
 	}
 }

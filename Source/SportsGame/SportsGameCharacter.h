@@ -124,5 +124,11 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UHitTextUI> HitTextClass;
+
+	void StartStun();
+	UFUNCTION()
+	void EndStun();
+	bool bIsStunned = false;
+	FTimerHandle StunHandle;
 };
 
