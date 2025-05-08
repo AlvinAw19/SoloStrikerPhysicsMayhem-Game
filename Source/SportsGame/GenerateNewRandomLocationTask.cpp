@@ -8,17 +8,15 @@
 EBTNodeResult::Type UGenerateNewRandomLocationTask::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	UBehaviorTreeComponent* BTComp = &OwnerComp;
-	if(!BTComp) {
-		return EBTNodeResult::Failed
-	   ;
+	if(!BTComp)
+	{
+		return EBTNodeResult::Failed;
 	}
-	AEnemyBTController* BTController = Cast
-	<AEnemyBTController>(BTComp->GetOwner());
-	if(!BTController) {
-		return EBTNodeResult::Failed
-	   ;
+	AEnemyBTController* BTController = Cast<AEnemyBTController>(BTComp->GetOwner());
+	if(!BTController)
+	{
+		return EBTNodeResult::Failed;
 	}
 	BTController->GenerateNewRandomLocation();
-	return EBTNodeResult::Succeeded
-	;
+	return EBTNodeResult::Succeeded;
 }
