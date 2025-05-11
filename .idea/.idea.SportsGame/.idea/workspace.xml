@@ -11,19 +11,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d310d9a9-d146-490b-878f-1b790d404087" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Content/Blueprints/BP_PowerUp.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/6/6L/1KU9EM621IVMOYLG9CNDQA.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/E/S3/YY1LOUBK80PZGY9JYXX0JR.uasset" afterDir="false" />
+    <list default="true" id="e23a4c3a-d212-48a6-82f2-8cd7f2386d3e" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Enemy.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Enemy.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Ball.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Ball.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/InGameUI.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/InGameUI.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/PowerUp.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/PowerUp.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/PowerUp.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/PowerUp.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Ball.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Ball.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Enemy.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Enemy.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,15 +26,11 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Source/SportsGame/PowerUp.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SportsGame/PowerUp.h" root0="FORCE_HIGHLIGHTING" />
-  </component>
   <component name="ProjectColorInfo"><![CDATA[{
   "customColor": "",
   "associatedIndex": 2
 }]]></component>
-  <component name="ProjectId" id="2wwAFlIHqAYmjHvRnXhZzMA89xJ" />
+  <component name="ProjectId" id="2wwW27DmL7MZ9w7EZzrUniIBqRQ" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -143,12 +132,12 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="d310d9a9-d146-490b-878f-1b790d404087" name="Changes" comment="" />
-      <created>1746942161740</created>
+      <changelist id="e23a4c3a-d212-48a6-82f2-8cd7f2386d3e" name="Changes" comment="" />
+      <created>1746952907304</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1746942161740</updated>
-      <workItem from="1746942164172" duration="6361000" />
+      <updated>1746952907304</updated>
+      <workItem from="1746952908933" duration="1608000" />
     </task>
     <servers />
   </component>

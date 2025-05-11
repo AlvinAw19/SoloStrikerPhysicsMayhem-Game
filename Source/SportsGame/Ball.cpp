@@ -107,7 +107,7 @@ void ABall::AffectNearbyEnemies()
 			AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 			if (Enemy)
 			{
-				Enemy->Ragdoll();
+				Enemy->ApplyShockwavePush(3000.f,0.7f,4.0f);
 				FVector Direction = Enemy->GetActorLocation() - GetActorLocation();
 				Direction.Normalize();
                 

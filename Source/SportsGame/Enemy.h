@@ -34,6 +34,8 @@ public:
 	UPROPERTY(EditAnywhere)
 	float RagdollTime =5;
 	FTimerHandle RagdollTimerHandle;
+	FTimerHandle GravityTimerHandle;
+	FTimerHandle ShockwaveRagdollTimerHandle;
 
 	UPROPERTY()
 	UBoxComponent* SpawnerBounds;
@@ -41,4 +43,5 @@ public:
 	void Ragdoll();
 	UFUNCTION()
 	void StopRagdoll();
+	void ApplyShockwavePush(float ForceStrength, float DisableGravityTime, float InRagdollTime);
 };

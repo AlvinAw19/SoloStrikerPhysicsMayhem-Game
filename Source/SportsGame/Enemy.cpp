@@ -82,3 +82,57 @@ void AEnemy::StopRagdoll()
 	}
 }
 
+void AEnemy::ApplyShockwavePush(float ForceStrength, float DisableGravityTime, float InRagdollTime)
+{
+    if (USkeletalMeshComponent* SkeletalMesh = GetMesh()) // Renamed to SkeletalMesh
+    {
+        // 1. Initial Setup
+        SkeletalMesh->SetSimulatePhysics(true);
+        SkeletalMesh->SetCollisionProfileName("Ragdoll");
+        SkeletalMesh->SetEnableGravity(false); // First disable gravity
+        
+        // 2. Calculate push direction (backward + slight upward)
+        FVector PushDirection = -GetActorForwardVector();
+        PushDirection.Z += 0.3f; // Slight upward push
+        PushDirection.Normalize();
+        
+        // 3. Apply initial force
+        SkeletalMesh->AddImpulse(PushDirection * ForceStrength, NAME_None, true);
+        
+        // 4. Restore gravity after short delay (floating effect)
+        GetWorld()->GetTimerManager().SetTimer(
+            GravityTimerHandle,
+            [this]() {
+                if (GetMesh()) {
+                    GetMesh()->SetEnableGravity(true);
+                }
+            },
+            DisableGravityTime,
+            false
+        );
+        
+        // 5. Return to normal after ragdoll duration
+        GetWorld()->GetTimerManager().SetTimer(
+            ShockwaveRagdollTimerHandle,
+            [this, InRagdollTime]() {
+                if (USkeletalMeshComponent* SkeletalMesh = GetMesh()) 
+                {
+                    SkeletalMesh->SetSimulatePhysics(false);
+                    SkeletalMesh->SetCollisionProfileName("CharacterMesh");
+                    SkeletalMesh->AttachToComponent(
+                        GetCapsuleComponent(), 
+                        FAttachmentTransformRules::SnapToTargetIncludingScale
+                    );
+                    SkeletalMesh->SetRelativeLocationAndRotation(
+                        FVector(0, 0, -88), 
+                        FRotator(0, -90, 0)
+                    );
+                    
+                    AddActorLocalOffset(FVector(0, 0, 30));
+                }
+            },
+            InRagdollTime, 
+            false
+        );
+    }
+}
