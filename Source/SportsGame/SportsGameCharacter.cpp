@@ -347,59 +347,61 @@ void ASportsGameCharacter::PowerKick()
 			}
 		}
 	}
-	RemovePowerKick();
 }
 
 void ASportsGameCharacter::AcquirePowerKick()
 {
+	if (!GetMesh()) return;
+    
+	// Store original materials FIRST TIME ONLY
+	if (OriginalMaterials.Num() == 0)
+	{
+		OriginalMaterials = GetMesh()->GetMaterials();
+	}
+    
+	// Clear existing timer
+	GetWorld()->GetTimerManager().ClearTimer(PowerKickTimerHandle);
+    
 	bHasPowerKick = true;
     
-	// Light effect
-	PowerLight->SetIntensity(5000.f); // Turn on light
-    
-	// Particle effect
-	if (PowerUpEffect)
+	// Apply glow to materials
+	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{
-		PowerParticles->SetTemplate(PowerUpEffect);
-		PowerParticles->Activate(true);
+		UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(OriginalMaterials[i], this);
+		GetMesh()->SetMaterial(i, DynamicMaterial);
+		DynamicMaterial->SetVectorParameterValue("GlowColor", PowerGlowColor);
+		DynamicMaterial->SetScalarParameterValue("GlowIntensity", 1.0f);
 	}
     
-	if (GetMesh())
-	{
-		TArray<UMaterialInterface*> Materials = GetMesh()->GetMaterials();
-		for (int32 i = 0; i < Materials.Num(); i++)
-		{
-			UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(Materials[i], this);
-			GetMesh()->SetMaterial(i, DynamicMaterial);
-			DynamicMaterial->SetVectorParameterValue("GlowColor", PowerGlowColor);
-			DynamicMaterial->SetScalarParameterValue("GlowIntensity", 1.0f);
-		}
-	}
-	
+	// Rest of your effects...
+	PowerLight->SetIntensity(5000.f);
+	if (PowerUpEffect) PowerParticles->Activate(true);
+    
+	// Set 20-second timer
+	GetWorld()->GetTimerManager().SetTimer(
+		PowerKickTimerHandle,
+		this,
+		&ASportsGameCharacter::RemovePowerKick,
+		20.0f,
+		false
+	);
 }
 
 void ASportsGameCharacter::RemovePowerKick()
 {
+	if (!GetMesh()) return;
+    
 	bHasPowerKick = false;
     
-	// Turn off light
-	PowerLight->SetIntensity(0);
-    
-	// Stop particles
-	PowerParticles->Deactivate();
-    
-	// Reset materials
-	if (GetMesh())
+	// RESTORE original materials
+	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{
-		TArray<UMaterialInterface*> Materials = GetMesh()->GetMaterials();
-		for (int32 i = 0; i < Materials.Num(); i++)
-		{
-			if (UMaterialInstanceDynamic* DynamicMaterial = Cast<UMaterialInstanceDynamic>(Materials[i]))
-			{
-				DynamicMaterial->SetScalarParameterValue("GlowIntensity", 0.0f);
-			}
-		}
+		GetMesh()->SetMaterial(i, OriginalMaterials[i]);
 	}
+    
+	// Turn off effects
+	PowerLight->SetIntensity(0);
+	PowerParticles->Deactivate();
 }
 
 void ASportsGameCharacter::Move(const FInputActionValue& Value)

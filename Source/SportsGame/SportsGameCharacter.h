@@ -158,6 +158,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Power Up")
 	FLinearColor PowerGlowColor = FLinearColor(1.0f, 0.65f, 0.0f, 1.0f);
-	
+
+	FTimerHandle PowerKickTimerHandle;
+	UPROPERTY()
+	TArray<UMaterialInterface*> OriginalMaterials; // Store original materials
+
 };
 

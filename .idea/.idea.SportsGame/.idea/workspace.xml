@@ -11,9 +11,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e23a4c3a-d212-48a6-82f2-8cd7f2386d3e" name="Changes" comment="">
+    <list default="true" id="5f9bd04a-f0c2-4dac-b0b1-8d23e8e94d6a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,7 +29,7 @@
   "customColor": "",
   "associatedIndex": 2
 }]]></component>
-  <component name="ProjectId" id="2wwW27DmL7MZ9w7EZzrUniIBqRQ" />
+  <component name="ProjectId" id="2wxdXyPIf22E7LVyh9CXZLVduK9" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -129,12 +131,12 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="e23a4c3a-d212-48a6-82f2-8cd7f2386d3e" name="Changes" comment="" />
-      <created>1746952907304</created>
+      <changelist id="5f9bd04a-f0c2-4dac-b0b1-8d23e8e94d6a" name="Changes" comment="" />
+      <created>1746987202802</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1746952907304</updated>
-      <workItem from="1746952908933" duration="3251000" />
+      <updated>1746987202802</updated>
+      <workItem from="1746987204608" duration="737000" />
     </task>
     <servers />
   </component>
