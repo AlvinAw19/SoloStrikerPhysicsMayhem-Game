@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Engine/EngineTypes.h"  
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Ball.generated.h"
@@ -30,4 +31,22 @@ public:
 	AActor* LastTouch;
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	bool bIsPowerKicked = false;
+
+	UPROPERTY(EditAnywhere, Category = "Power Kick")
+	float PowerKickEffectRadius = 300.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Power Kick")
+	float PowerKickDuration = 3.0f;  // Duration in seconds
+
+	UFUNCTION(BlueprintCallable)
+	void ActivatePowerKick(float Radius = 300.0f, float Duration = 3.0f);
+
+	UFUNCTION()
+	void AffectNearbyEnemies();
+
+	FTimerHandle PowerKickTimerHandle;
+	float PowerKickTimeRemaining = 0.0f;
+	FTimerHandle PowerKickDurationHandle;
 };

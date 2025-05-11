@@ -95,7 +95,7 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &ASportsGameCharacter::SprintEnd);
 
 		EnhancedInputComponent->BindAction(UseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::Use);
-
+		EnhancedInputComponent->BindAction(PowerKickAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PowerKick);
 	}
 	else
 	{
@@ -289,6 +289,47 @@ void ASportsGameCharacter::StartStun()
 void ASportsGameCharacter::EndStun()
 {
 	bIsStunned = false;
+}
+
+void ASportsGameCharacter::PowerKick()
+{
+	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
+	TArray<FHitResult> Hits;
+	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
+    
+	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
+	DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::Red);
+
+	for (FHitResult Hit : Hits)
+	{
+		if (Hit.GetActor() != this)
+		{
+			ABall* Ball = Cast<ABall>(Hit.GetActor());
+			if (Ball)
+			{
+				Ball->LastTouch = this;
+				Ball->ActivatePowerKick(PowerKickRadius, 3.0f); // 3 second duration
+                
+				FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
+				LaunchDirection.Normalize();
+				LaunchDirection *= 3;
+				// LaunchDirection += FVector::UpVector * 3; // Higher launch
+                
+				Ball->BallMesh->AddImpulse(LaunchDirection * PowerKickPower);
+			}
+            
+			AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
+			if (Enemy)
+			{
+				Enemy->Ragdoll();
+				FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
+				LaunchDirection.Normalize();
+				LaunchDirection *= 5;
+				LaunchDirection += FVector::UpVector * 1.5f;
+				Enemy->GetMesh()->AddImpulse(LaunchDirection * PowerKickPower);
+			}
+		}
+	}
 }
 
 void ASportsGameCharacter::Move(const FInputActionValue& Value)

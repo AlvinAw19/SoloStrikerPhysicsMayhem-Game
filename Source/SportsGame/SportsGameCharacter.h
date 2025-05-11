@@ -58,9 +58,6 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
-			
-
-protected:
 
 	virtual void NotifyControllerChanged() override;
 
@@ -130,5 +127,14 @@ public:
 	void EndStun();
 	bool bIsStunned = false;
 	FTimerHandle StunHandle;
+
+	UPROPERTY(EditAnywhere)
+	float PowerKickPower = 10000.0f;
+	UPROPERTY(EditAnywhere)
+	float PowerKickRadius = 300.0f;
+	UPROPERTY(EditAnywhere)
+	UInputAction* PowerKickAction;
+	UFUNCTION()
+	void PowerKick();
 };
 

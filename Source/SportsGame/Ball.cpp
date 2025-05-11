@@ -4,6 +4,8 @@
 #include "Ball.h"
 #include "Enemy.h"
 #include "Kismet/GameplayStatics.h"
+#include "DrawDebugHelpers.h"
+#include "CollisionQueryParams.h"
 
 // Sets default values
 ABall::ABall()
@@ -51,3 +53,80 @@ void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveCo
 	}
 }
 
+void ABall::ActivatePowerKick(float Radius, float Duration)
+{
+	bIsPowerKicked = true;
+	PowerKickEffectRadius = Radius;
+	PowerKickDuration = Duration;
+	PowerKickTimeRemaining = Duration;
+    
+	GetWorld()->GetTimerManager().SetTimer(
+		PowerKickTimerHandle, 
+		this, 
+		&ABall::AffectNearbyEnemies, 
+		0.1f,
+		true
+	);
+
+	GetWorld()->GetTimerManager().SetTimer(
+		PowerKickDurationHandle,
+		[this]() {
+			bIsPowerKicked = false;
+			GetWorld()->GetTimerManager().ClearTimer(PowerKickTimerHandle);
+		},
+		Duration,
+		false
+	);
+}
+
+void ABall::AffectNearbyEnemies()
+{
+	if (!bIsPowerKicked) return;
+
+	PowerKickTimeRemaining -= 0.1f; // Decrement by timer interval
+    
+	// Use sphere sweep instead of overlap
+	FVector Start = GetActorLocation();
+	FVector End = Start; // Same start and end for sphere sweep
+	TArray<FHitResult> Hits;
+	FCollisionShape Sphere = FCollisionShape::MakeSphere(PowerKickEffectRadius);
+    
+	GetWorld()->SweepMultiByChannel(
+		Hits,
+		Start,
+		End,
+		FQuat::Identity,
+		ECC_Pawn, // Changed to match your Kick function
+		Sphere
+	);
+
+	for (const FHitResult& Hit : Hits)
+	{
+		if (Hit.GetActor() && Hit.GetActor() != this)
+		{
+			AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
+			if (Enemy)
+			{
+				Enemy->Ragdoll();
+				FVector Direction = Enemy->GetActorLocation() - GetActorLocation();
+				Direction.Normalize();
+                
+				// Scale force by remaining duration (stronger at start)
+				float ForceScale = PowerKickTimeRemaining / PowerKickDuration;
+				Enemy->GetMesh()->AddImpulse(Direction * 2000.0f * ForceScale); // + FVector::UpVector * 100.0f * ForceScale
+			}
+		}
+	}
+
+	// Visualize effect radius (fades as duration runs out)
+	float Alpha = PowerKickTimeRemaining / PowerKickDuration;
+	DrawDebugSphere(
+		GetWorld(), 
+		GetActorLocation(), 
+		PowerKickEffectRadius, 
+		12, 
+		FColor::Orange.WithAlpha(Alpha * 255), 
+		false, 
+		0.1f
+	);
+}
