@@ -347,6 +347,7 @@ void ASportsGameCharacter::PowerKick()
 			}
 		}
 	}
+	RemovePowerKick();
 }
 
 void ASportsGameCharacter::AcquirePowerKick()
