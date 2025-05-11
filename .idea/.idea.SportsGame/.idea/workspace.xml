@@ -12,18 +12,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d9bbf614-2843-4b42-a33e-15e1e5edf131" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Source/SportsGame/StunTask.cpp" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Source/SportsGame/StunTask.h" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.cpp" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.h" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/0/XE/IPSOAWX1G4RLQEY5EFDQ5T.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBlackboard.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBlackboard.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_JumpPad.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_JumpPad.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/C/FQ/3KX49AK8EGQBECY34U5BBE.uasset" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/Enemy.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/JumpPad.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/JumpPad.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SportsGame/JumpPad.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/JumpPad.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,6 +34,7 @@
     <setting file="file://$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Source/SportsGame/UpdateStunTask.h" root0="FORCE_HIGHLIGHTING" />
   </component>
+  <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 2
@@ -153,12 +151,15 @@
       <updated>1746688024093</updated>
       <workItem from="1746688026236" duration="3092000" />
       <workItem from="1746694152638" duration="3803000" />
+      <workItem from="1746930376674" duration="593000" />
+      <workItem from="1746932006739" duration="1253000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />

@@ -26,8 +26,8 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	UPROPERTY(EditAnywhere)
 		UStaticMeshComponent* JumpPadMesh;
-	UPROPERTY(EditAnywhere)
-		UPhysicsConstraintComponent* Spring;
+	// UPROPERTY(EditAnywhere)
+	// 	UPhysicsConstraintComponent* Spring;
 	UPROPERTY(EditAnywhere)
 		float ResetTime = 5;
 	FTransform JumpPadInitial;
@@ -35,5 +35,5 @@ public:
 	
 	virtual void Interact_Implementation() override;
 	UFUNCTION()
-		void ResetDoor();
+		void ResetJumpPad();
 };

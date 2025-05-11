@@ -48,7 +48,10 @@ void AEnemy::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 void AEnemy::Ragdoll()
 {
-	Cast<AEnemyBTController>(GetController())->BrainComponent->PauseLogic("Ragdolling!");
+    if (Cast<AEnemyBTController>(GetController()))
+    {
+    	Cast<AEnemyBTController>(GetController())->BrainComponent->PauseLogic("Ragdolling!");
+    }
 	GetMesh()->SetCollisionProfileName("Ragdoll");
 	GetMesh()->SetSimulatePhysics(true);
 	GetCapsuleComponent()->SetCollisionProfileName("NoCollision");
@@ -73,6 +76,9 @@ void AEnemy::StopRagdoll()
 	GetCapsuleComponent()->SetCollisionProfileName("Pawn");
 	//Increase this is enemy sticking in the ground on un-ragdoll
 	AddActorLocalOffset(FVector(0,0,50));
-	Cast<AEnemyBTController>(GetController())->BrainComponent->ResumeLogic("Moving Again!");
+	if (Cast<AEnemyBTController>(GetController()))
+	{
+		Cast<AEnemyBTController>(GetController())->BrainComponent->ResumeLogic("Moving Again!");
+	}
 }
 

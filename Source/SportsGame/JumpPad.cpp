@@ -10,11 +10,11 @@
 AJumpPad::AJumpPad()
 {
 	JumpPadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("JumpPadMesh"));
-	Spring = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("Spring"));
+	// Spring = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("Spring"));
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	JumpPadMesh -> SetupAttachment(RootComponent);
-	Spring -> SetupAttachment(RootComponent);
+	// Spring -> SetupAttachment(RootComponent);
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 	
@@ -29,10 +29,10 @@ void AJumpPad::BeginPlay()
     JumpPadMesh -> SetCollisionObjectType(ECC_GameTraceChannel1);
     JumpPadMesh -> SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Ignore);
     JumpPadMesh -> SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Ignore);
-	Spring->SetLinearZLimit(ELinearConstraintMotion::LCM_Limited, 20.0f);
-	Spring->SetLinearPositionDrive(false, false, true);
-	Spring->SetLinearDriveParams(20000.0f, 150.0f, 0.0f); // strength, damping, force limit
-	Spring->SetLinearPositionTarget(FVector(0.f, 0.f, 300.f));
+	// Spring->SetLinearZLimit(ELinearConstraintMotion::LCM_Limited, 20.0f);
+	// Spring->SetLinearPositionDrive(false, false, true);
+	// Spring->SetLinearDriveParams(20000.0f, 150.0f, 0.0f); // strength, damping, force limit
+	// Spring->SetLinearPositionTarget(FVector(0.f, 0.f, 300.f));
 
 }
 
@@ -49,8 +49,8 @@ void AJumpPad::Interact_Implementation()
 
 	// Ensure the JumpPad is active
 	JumpPadMesh->SetSimulatePhysics(true);
-	JumpPadMesh->AddImpulse(FVector::UpVector * 1000.0f, NAME_None, true);
-
+	JumpPadMesh->SetEnableGravity(false);  
+	JumpPadMesh->SetPhysicsLinearVelocity(FVector::UpVector * 500.0f);  // <<< CHANGED FROM AddImpulse
 	// Define the direction the player is facing
 	ACharacter* PlayerCharacter = Cast<ACharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
 	if (PlayerCharacter)
@@ -81,11 +81,11 @@ void AJumpPad::Interact_Implementation()
 	}
 
 	// Reset the pad visuals after some delay
-	GetWorld()->GetTimerManager().SetTimer(JumpPadResetTimer, this, &AJumpPad::ResetDoor, ResetTime);
+	GetWorld()->GetTimerManager().SetTimer(JumpPadResetTimer, this, &AJumpPad::ResetJumpPad, ResetTime);
 }
 
 
-void AJumpPad::ResetDoor()
+void AJumpPad::ResetJumpPad()
 {
 	JumpPadMesh->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
 	JumpPadMesh->SetSimulatePhysics(false);
