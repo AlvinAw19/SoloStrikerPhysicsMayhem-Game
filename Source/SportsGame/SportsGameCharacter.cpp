@@ -14,6 +14,8 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Components/PointLightComponent.h"
+#include "Particles/ParticleSystemComponent.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -56,6 +58,20 @@ ASportsGameCharacter::ASportsGameCharacter()
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
+	// Create and attach power light
+	PowerLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("PowerLight"));
+	PowerLight->SetupAttachment(GetMesh());
+	PowerLight->SetRelativeLocation(FVector(0, 0, 100)); // Position above character
+	PowerLight->SetIntensity(0); // Start with light off
+	PowerLight->SetLightColor(PowerGlowColor);
+	PowerLight->SetAttenuationRadius(300.f);
+	PowerLight->SetCastShadows(false);
+
+	// Create particle system component
+	PowerParticles = CreateDefaultSubobject<UParticleSystemComponent>(TEXT("PowerParticles"));
+	PowerParticles->SetupAttachment(GetMesh());
+	PowerParticles->SetRelativeLocation(FVector(0, 0, 50));
+	PowerParticles->bAutoActivate = false;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -293,6 +309,7 @@ void ASportsGameCharacter::EndStun()
 
 void ASportsGameCharacter::PowerKick()
 {
+	if (!bHasPowerKick) return;
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
 	TArray<FHitResult> Hits;
 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
@@ -327,6 +344,58 @@ void ASportsGameCharacter::PowerKick()
 				LaunchDirection *= 5;
 				LaunchDirection += FVector::UpVector * 1.5f;
 				Enemy->GetMesh()->AddImpulse(LaunchDirection * PowerKickPower);
+			}
+		}
+	}
+}
+
+void ASportsGameCharacter::AcquirePowerKick()
+{
+	bHasPowerKick = true;
+    
+	// Light effect
+	PowerLight->SetIntensity(5000.f); // Turn on light
+    
+	// Particle effect
+	if (PowerUpEffect)
+	{
+		PowerParticles->SetTemplate(PowerUpEffect);
+		PowerParticles->Activate(true);
+	}
+    
+	if (GetMesh())
+	{
+		TArray<UMaterialInterface*> Materials = GetMesh()->GetMaterials();
+		for (int32 i = 0; i < Materials.Num(); i++)
+		{
+			UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(Materials[i], this);
+			GetMesh()->SetMaterial(i, DynamicMaterial);
+			DynamicMaterial->SetVectorParameterValue("GlowColor", PowerGlowColor);
+			DynamicMaterial->SetScalarParameterValue("GlowIntensity", 1.0f);
+		}
+	}
+	
+}
+
+void ASportsGameCharacter::RemovePowerKick()
+{
+	bHasPowerKick = false;
+    
+	// Turn off light
+	PowerLight->SetIntensity(0);
+    
+	// Stop particles
+	PowerParticles->Deactivate();
+    
+	// Reset materials
+	if (GetMesh())
+	{
+		TArray<UMaterialInterface*> Materials = GetMesh()->GetMaterials();
+		for (int32 i = 0; i < Materials.Num(); i++)
+		{
+			if (UMaterialInstanceDynamic* DynamicMaterial = Cast<UMaterialInstanceDynamic>(Materials[i]))
+			{
+				DynamicMaterial->SetScalarParameterValue("GlowIntensity", 0.0f);
 			}
 		}
 	}

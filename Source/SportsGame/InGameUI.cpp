@@ -28,16 +28,16 @@ void UInGameUI::UpdateDistanceValues()
 	ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
 	if (Ball && DistanceText)
 	{
-		float Distance = FVector::Dist(Player->GetActorLocation(), Ball->GetActorLocation());
+		float Distance = FVector::Dist(Player->GetActorLocation(), Ball->GetActorLocation()) / 10.f;
 		DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), Distance)));
 
 		FSlateColor TextColor;
 
-		if (Distance < 300.f)
+		if (Distance < 30.f)
 		{
 			TextColor = FSlateColor(FLinearColor::Green);
 		}
-		else if (Distance < 600.f)
+		else if (Distance < 60.f)
 		{
 			TextColor = FSlateColor(FLinearColor::Yellow);
 		}

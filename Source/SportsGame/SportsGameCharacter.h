@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "HitTextUI.h"
 #include "InGameUI.h"
+#include "Components/PointLightComponent.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "SportsGameCharacter.generated.h"
@@ -136,5 +137,27 @@ public:
 	UInputAction* PowerKickAction;
 	UFUNCTION()
 	void PowerKick();
+
+	UPROPERTY(EditAnywhere)
+	bool bHasPowerKick = false;
+
+	UFUNCTION(BlueprintCallable)
+	void AcquirePowerKick();
+
+	UFUNCTION(BlueprintCallable)
+	void RemovePowerKick();
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPointLightComponent* PowerLight;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UParticleSystemComponent* PowerParticles;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Power Up")
+	UParticleSystem* PowerUpEffect;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Power Up")
+	FLinearColor PowerGlowColor = FLinearColor(1.0f, 0.65f, 0.0f, 1.0f);
+	
 };
 

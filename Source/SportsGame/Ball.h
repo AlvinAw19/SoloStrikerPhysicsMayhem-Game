@@ -34,10 +34,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	bool bIsPowerKicked = false;
 
-	UPROPERTY(EditAnywhere, Category = "Power Kick")
+	UPROPERTY(EditAnywhere)
 	float PowerKickEffectRadius = 300.0f;
 
-	UPROPERTY(EditAnywhere, Category = "Power Kick")
+	UPROPERTY(EditAnywhere)
 	float PowerKickDuration = 3.0f;  // Duration in seconds
 
 	UFUNCTION(BlueprintCallable)
