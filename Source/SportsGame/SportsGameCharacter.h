@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Ball.h"
 #include "HitTextUI.h"
 #include "InGameUI.h"
 #include "Components/PointLightComponent.h"
@@ -162,6 +163,27 @@ public:
 	FTimerHandle PowerKickTimerHandle;
 	UPROPERTY()
 	TArray<UMaterialInterface*> OriginalMaterials; // Store original materials
+	
+	
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float PrecisionStrikeRange = 8000.f;
+	bool bPrecisionStrikeTriggered;
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float SlowMoFactor = 0.2f;
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float StrikeWindow = 10.0f; // Real-time seconds
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float MaxStrikeForce = 2000.f;
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float MinStrikeForce = 1000.f;
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	FVector GoalLocation = FVector(-520.0f, 1750.0f, 1250.0f); // goal position
 
+	FTimerHandle PrecisionStrikeTimer;
+	FVector SelectedTargetPoint;
+	bool bInPrecisionMode = false;
+
+	UPROPERTY()
+	ABall* PrecisionTargetBall = nullptr;
 };
 

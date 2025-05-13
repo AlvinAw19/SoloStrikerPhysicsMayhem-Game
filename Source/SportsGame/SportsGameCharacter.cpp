@@ -121,6 +121,31 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 void ASportsGameCharacter::Kick()
 {
+	if (bInPrecisionMode && PrecisionTargetBall)
+	{
+		// Exit slow motion
+		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+		GetWorld()->GetTimerManager().ClearTimer(PrecisionStrikeTimer);
+
+		// Calculate direction to goal
+		FVector BallLocation = PrecisionTargetBall->GetActorLocation();
+		FVector ToGoal = (GoalLocation - BallLocation).GetSafeNormal();
+
+		// Apply straight force toward the goal
+		float StrikePower = MaxStrikeForce; 
+		FVector Impulse = ToGoal * StrikePower;
+
+		// Launch the ball
+		PrecisionTargetBall->BallMesh->AddImpulse(Impulse, NAME_None, true);
+
+		// PrecisionTargetBall->BallMesh->AddAngularImpulseInDegrees(FVector(-1000.f, 0, 0));
+
+		// End precision mode
+		bInPrecisionMode = false;
+		PrecisionTargetBall = nullptr;
+		return;
+	}
+	
 	if(CurrentKickTimer >= KickCooldown)
 	{
 		CurrentKickTimer = 0;
@@ -138,12 +163,37 @@ void ASportsGameCharacter::Kick()
 				if (Ball)
 				{
 					Ball->LastTouch = this;
-					FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
-					LaunchDirection.Normalize();
-					LaunchDirection *= 3;
-					LaunchDirection += FVector::UpVector;
-					Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
+
+					if (FVector::Dist(Ball->GetActorLocation(), GoalLocation) <= PrecisionStrikeRange)
+					{
+						bInPrecisionMode = true;
+						PrecisionTargetBall = Ball;
+						UGameplayStatics::SetGlobalTimeDilation(GetWorld(), SlowMoFactor);
+
+						GetWorld()->GetTimerManager().SetTimer(
+							PrecisionStrikeTimer,
+							[this]()
+							{
+								if (!PrecisionTargetBall) return;
+								UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+								bInPrecisionMode = false;
+								PrecisionTargetBall = nullptr;
+							},
+							StrikeWindow * SlowMoFactor,
+							false
+						);
+					}
+					else
+					{
+						// Regular kick
+						FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
+						LaunchDirection.Normalize();
+						LaunchDirection *= 3;
+						LaunchDirection += FVector::UpVector;
+						Ball->BallMesh->AddImpulse(LaunchDirection * KickPower);
+					}
 				}
+				
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
 				{
@@ -169,7 +219,6 @@ void ASportsGameCharacter::Kick()
 			}
 		}
 	}
-	
 }
 
 void ASportsGameCharacter::SprintStart()
