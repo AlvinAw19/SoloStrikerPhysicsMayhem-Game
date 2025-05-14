@@ -4,6 +4,9 @@
 #include "InGameUI.h"
 
 #include "Ball.h"
+#include "Goal.h"
+#include "EngineUtils.h"
+
 #include "Kismet/GameplayStatics.h"
 
 void UInGameUI::UpdateValues()
@@ -25,30 +28,64 @@ void UInGameUI::UpdateValues()
 
 void UInGameUI::UpdateDistanceValues()
 {
-	ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
-	if (Ball && DistanceText)
+	// ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
+	// if (Ball && DistanceText)
+	// {
+	// 	float Distance = FVector::Dist(Player->GetActorLocation(), Ball->GetActorLocation()) / 10.f;
+	// 	DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), Distance)));
+	//
+	// 	FSlateColor TextColor;
+	//
+	// 	if (Distance < 30.f)
+	// 	{
+	// 		TextColor = FSlateColor(FLinearColor::Green);
+	// 	}
+	// 	else if (Distance < 60.f)
+	// 	{
+	// 		TextColor = FSlateColor(FLinearColor::Yellow);
+	// 	}
+	// 	else
+	// 	{
+	// 		TextColor = FSlateColor(FLinearColor::Red);
+	// 	}
+	//
+	// 	DistanceText->SetColorAndOpacity(TextColor);
+	// }
+	if (!Player || !DistanceText)
+		return;
+
+	AGoal* NearestGoal = nullptr;
+	float MinDistance = FLT_MAX;
+
+	for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
 	{
-		float Distance = FVector::Dist(Player->GetActorLocation(), Ball->GetActorLocation()) / 10.f;
-		DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), Distance)));
+		AGoal* Goal = *It;
+		if (Goal)
+		{
+			float Dist = FVector::Dist(Player->GetActorLocation(), Goal->GetActorLocation());
+			if (Dist < MinDistance)
+			{
+				MinDistance = Dist;
+				NearestGoal = Goal;
+			}
+		}
+	}
 
-		FSlateColor TextColor;
+	if (NearestGoal)
+	{
+		// Show in whole Unreal units or divide by 10 if you still want "meters"
+		float Distance = MinDistance;
+		DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.0f"), Distance)));
 
-		if (Distance < 30.f)
-		{
-			TextColor = FSlateColor(FLinearColor::Green);
-		}
-		else if (Distance < 60.f)
-		{
-			TextColor = FSlateColor(FLinearColor::Yellow);
-		}
-		else
-		{
-			TextColor = FSlateColor(FLinearColor::Red);
-		}
+		FSlateColor TextColor = (Distance <= 2000.f)
+			? FSlateColor(FLinearColor::Green)
+			: FSlateColor(FLinearColor::Red);
 
 		DistanceText->SetColorAndOpacity(TextColor);
 	}
 }
+
+
 
 void UInGameUI::NativeConstruct()
 {

@@ -166,7 +166,7 @@ public:
 	
 	
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float PrecisionStrikeRange = 8000.f;
+	float PrecisionStrikeRange = 2000.f;
 	bool bPrecisionStrikeTriggered;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float SlowMoFactor = 0.2f;
@@ -176,8 +176,6 @@ public:
 	float MaxStrikeForce = 2000.f;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float MinStrikeForce = 100.f;
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	FVector GoalLocation = FVector(-520.0f, 1750.0f, 1300.0f); // goal position
 
 	FTimerHandle PrecisionStrikeTimer;
 	bool bInPrecisionMode = false;

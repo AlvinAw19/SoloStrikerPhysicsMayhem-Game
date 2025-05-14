@@ -13,9 +13,11 @@
 #include "GameFramework/Controller.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Goal.h"
 #include "InputActionValue.h"
 #include "Components/PointLightComponent.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "EngineUtils.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -131,7 +133,24 @@ void ASportsGameCharacter::Kick()
 			? MaxStrikeForce
 			: MinStrikeForce;
 
-		FVector ToGoal = (GoalLocation - PrecisionTargetBall->GetActorLocation()).GetSafeNormal();
+		// Find nearest goal again to aim toward it
+		AGoal* NearestGoal = nullptr;
+		float MinDistanceToGoal = FLT_MAX;
+		for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+		{
+			AGoal* Goal = *It;
+			float Dist = FVector::Dist(PrecisionTargetBall->GetActorLocation(), Goal->GetActorLocation());
+			if (Dist < MinDistanceToGoal)
+			{
+				MinDistanceToGoal = Dist;
+				NearestGoal = Goal;
+			}
+		}
+
+		FVector ToGoal = NearestGoal
+			? (NearestGoal->GetActorLocation() - PrecisionTargetBall->GetActorLocation()).GetSafeNormal()
+			: GetActorForwardVector(); // fallback
+
 		PrecisionTargetBall->BallMesh->AddImpulse(ToGoal * StrikePower, NAME_None, true);
 
 		// Reset
@@ -163,12 +182,28 @@ void ASportsGameCharacter::Kick()
 				{
 					Ball->LastTouch = this;
 
-					if (FVector::Dist(Ball->GetActorLocation(), GoalLocation) <= PrecisionStrikeRange)
+					AGoal* NearestGoal = nullptr;
+					float MinDistanceToGoal = FLT_MAX;
+
+					for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+					{
+						AGoal* Goal = *It;
+						float Dist = FVector::Dist(GetActorLocation(), Goal->GetActorLocation());
+						if (Dist < MinDistanceToGoal)
+						{
+							MinDistanceToGoal = Dist;
+							NearestGoal = Goal;
+						}
+					}
+
+					bool bIsNearGoal = NearestGoal && FVector::Dist(Ball->GetActorLocation(), NearestGoal->GetActorLocation()) <= PrecisionStrikeRange;
+
+					if (bIsNearGoal)
 					{
 						bInPrecisionMode = true;
 						if (InGameUI)
 						{
-							InGameUI->SetAccuracyMeterVisible(true);  // Show the accuracy meter while in precision mode
+							InGameUI->SetAccuracyMeterVisible(true);
 						}
 						PrecisionTargetBall = Ball;
 						UGameplayStatics::SetGlobalTimeDilation(GetWorld(), SlowMoFactor);
@@ -196,6 +231,7 @@ void ASportsGameCharacter::Kick()
 						Ball->BallMesh->AddImpulse(LaunchDirection * KickPower);
 					}
 				}
+
 				
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
