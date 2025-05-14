@@ -175,31 +175,29 @@ public:
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float MaxStrikeForce = 2000.f;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float MinStrikeForce = 10.f;
+	float MinStrikeForce = 100.f;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	FVector GoalLocation = FVector(-520.0f, 1750.0f, 1250.0f); // goal position
+	FVector GoalLocation = FVector(-520.0f, 1750.0f, 1300.0f); // goal position
 
 	FTimerHandle PrecisionStrikeTimer;
-	FVector SelectedTargetPoint;
 	bool bInPrecisionMode = false;
 
 	UPROPERTY()
 	ABall* PrecisionTargetBall = nullptr;
 	
-	UPROPERTY(EditAnywhere, Category = "Precision Strike")
-	float SweetSpotMin = 0.45f;
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float SweetSpotMin = 0.4f;
 
-	UPROPERTY(EditAnywhere, Category = "Precision Strike")
-	float SweetSpotMax = 0.55f;
-
-	UPROPERTY(EditAnywhere, Category = "Precision Strike")
-	float AccuracyOscillationSpeed = 1.5f; // seconds to go from 0 to 1 and back
+	UPROPERTY(EditAnywhere, Category="Precision Strike")
+	float SweetSpotMax = 0.6f;
 
 	bool bAccuracyMeterActive = false;
 	bool bAccuracyMeterIncreasing = true;
 	float AccuracyMeterValue = 0.0f;
 	
-	
+	float PowerKickRemainingTime = 0.f;
+	const float PowerKickTotalTime = 20.f;
+	bool bIsPowerKickTimerActive = false;
 	// UPROPERTY(EditAnywhere)
  //     int CurrentEXP =0
  //    ;

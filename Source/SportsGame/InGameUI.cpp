@@ -56,14 +56,28 @@ void UInGameUI::NativeConstruct()
 	GameState = Cast<ASportsGameState>(GetWorld()->GetGameState());
 }
 
+
 void UInGameUI::UpdateAccuracyBar(float Value)
 {
 	if (AccuracyBar)
 	{
-		// Simulate oscillation using time
-		float TimeSeconds = GetWorld()->GetTimeSeconds();
-		float OscillatingValue = (FMath::Sin(TimeSeconds * 2.f) + 1.f) * 0.5f; // Range: 0 - 1
+		AccuracyBar->SetPercent(Value);
+	}
+}
 
-		AccuracyBar->SetPercent(OscillatingValue);
+void UInGameUI::SetAccuracyMeterVisible(bool bVisible)
+{
+	if (AccuracyBar) 
+	{
+		AccuracyBar->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+	}
+}
+
+void UInGameUI::UpdatePowerKickCountdownSlider(float RemainingTime, float TotalTime)
+{
+	if (CountdownTimer && TotalTime > 0)
+	{
+		float NormalizedValue = FMath::Clamp(RemainingTime / TotalTime, 0.0f, 1.0f);
+		CountdownTimer->SetValue(NormalizedValue);
 	}
 }

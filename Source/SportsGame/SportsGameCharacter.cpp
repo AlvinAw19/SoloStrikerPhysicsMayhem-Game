@@ -123,25 +123,24 @@ void ASportsGameCharacter::Kick()
 {
 	if (bInPrecisionMode && PrecisionTargetBall)
 	{
-		
-		// === End slow motion and stop timer ===
 		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
 		GetWorld()->GetTimerManager().ClearTimer(PrecisionStrikeTimer);
 
-		// === Determine strike power based on sweet spot ===
+		// Determine power using AccuracyMeterValue and sweet spot range
 		float StrikePower = (AccuracyMeterValue >= SweetSpotMin && AccuracyMeterValue <= SweetSpotMax)
 			? MaxStrikeForce
 			: MinStrikeForce;
 
-		// === Launch the ball ===
 		FVector ToGoal = (GoalLocation - PrecisionTargetBall->GetActorLocation()).GetSafeNormal();
 		PrecisionTargetBall->BallMesh->AddImpulse(ToGoal * StrikePower, NAME_None, true);
 
-		// === Reset state ===
+		// Reset
 		bInPrecisionMode = false;
-		bAccuracyMeterActive = false;
-		AccuracyMeterValue = 0.0f;
-		if (InGameUI) InGameUI->UpdateAccuracyBar(0.0f);
+		if (InGameUI)
+		{
+			InGameUI->UpdateAccuracyBar(0.0f);
+			InGameUI->SetAccuracyMeterVisible(false);
+		}
 		PrecisionTargetBall = nullptr;
 		return;
 	}
@@ -167,6 +166,10 @@ void ASportsGameCharacter::Kick()
 					if (FVector::Dist(Ball->GetActorLocation(), GoalLocation) <= PrecisionStrikeRange)
 					{
 						bInPrecisionMode = true;
+						if (InGameUI)
+						{
+							InGameUI->SetAccuracyMeterVisible(true);  // Show the accuracy meter while in precision mode
+						}
 						PrecisionTargetBall = Ball;
 						UGameplayStatics::SetGlobalTimeDilation(GetWorld(), SlowMoFactor);
 
@@ -314,26 +317,27 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
     		InGameUI->UpdateValues();
     	}
     }
-	// === Update sweet spot meter ===
-	if (bAccuracyMeterActive)
+	if (InGameUI)
 	{
-		float Delta = DeltaSeconds / AccuracyOscillationSpeed;
-		AccuracyMeterValue += bAccuracyMeterIncreasing ? Delta : -Delta;
+		float TimeSeconds = GetWorld()->GetTimeSeconds();
+		float OscillatingValue = (FMath::Sin(TimeSeconds * 9.f) + 1.f) * 0.5f; // Faster swing
 
-		if (AccuracyMeterValue >= 1.0f)
-		{
-			AccuracyMeterValue = 1.0f;
-			bAccuracyMeterIncreasing = false;
-		}
-		else if (AccuracyMeterValue <= 0.0f)
-		{
-			AccuracyMeterValue = 0.0f;
-			bAccuracyMeterIncreasing = true;
-		}
+		AccuracyMeterValue = OscillatingValue; // Store it for use in Kick()
+
+		InGameUI->UpdateAccuracyBar(OscillatingValue); // Update the UI
+	}
+	if (bIsPowerKickTimerActive)
+	{
+		PowerKickRemainingTime -= DeltaSeconds;
 
 		if (InGameUI)
 		{
-			InGameUI->UpdateAccuracyBar(AccuracyMeterValue);
+			InGameUI->UpdatePowerKickCountdownSlider(PowerKickRemainingTime, PowerKickTotalTime);
+		}
+
+		if (PowerKickRemainingTime <= 0.f)
+		{
+			RemovePowerKick();
 		}
 	}
 }
@@ -347,6 +351,7 @@ void ASportsGameCharacter::BeginPlay()
 		InGameUI->Player = this;
 		InGameUI->UpdateValues();
 		InGameUI->AddToViewport();
+		InGameUI->SetAccuracyMeterVisible(false);
 	}
 }
 
@@ -423,7 +428,6 @@ void ASportsGameCharacter::PowerKick()
 void ASportsGameCharacter::AcquirePowerKick()
 {
 	if (!GetMesh()) return;
-    
 	// Store original materials FIRST TIME ONLY
 	if (OriginalMaterials.Num() == 0)
 	{
@@ -434,6 +438,9 @@ void ASportsGameCharacter::AcquirePowerKick()
 	GetWorld()->GetTimerManager().ClearTimer(PowerKickTimerHandle);
     
 	bHasPowerKick = true;
+	bIsPowerKickTimerActive = true;
+	PowerKickRemainingTime = PowerKickTotalTime;
+
     
 	// Apply glow to materials
 	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
@@ -463,7 +470,8 @@ void ASportsGameCharacter::RemovePowerKick()
 	if (!GetMesh()) return;
     
 	bHasPowerKick = false;
-    
+	bIsPowerKickTimerActive = false;
+	
 	// RESTORE original materials
 	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{

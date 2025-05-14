@@ -7,6 +7,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Components/RadialSlider.h"
 #include "InGameUI.generated.h"
 
 class ASportsGameCharacter;
@@ -46,11 +47,14 @@ public:
 
 	UPROPERTY(meta = (BindWidget))
 	UProgressBar* AccuracyBar;
+
+	UPROPERTY(meta = (BindWidget))
+	URadialSlider* CountdownTimer;
+	
+	UFUNCTION(BlueprintCallable)
+	void UpdatePowerKickCountdownSlider(float RemainingTime, float TotalTime);
+
 	UFUNCTION(BlueprintCallable)
 	void UpdateAccuracyBar(float Value);
-
-	float CursorTime = 0.0f;
-	bool bIsAccuracyMeterActive = false;
-	float CursorSpeed = 1.0f; // Adjust for speed
-	float CursorPingPongDuration = 2.0f; // Time to go left to right
+	void SetAccuracyMeterVisible(bool bVisible);
 };
