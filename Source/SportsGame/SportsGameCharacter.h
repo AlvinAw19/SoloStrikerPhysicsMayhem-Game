@@ -175,7 +175,7 @@ public:
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float MaxStrikeForce = 2000.f;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float MinStrikeForce = 1000.f;
+	float MinStrikeForce = 10.f;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	FVector GoalLocation = FVector(-520.0f, 1750.0f, 1250.0f); // goal position
 
@@ -185,5 +185,19 @@ public:
 
 	UPROPERTY()
 	ABall* PrecisionTargetBall = nullptr;
+	
+	UPROPERTY(EditAnywhere, Category = "Precision Strike")
+	float SweetSpotMin = 0.45f;
+
+	UPROPERTY(EditAnywhere, Category = "Precision Strike")
+	float SweetSpotMax = 0.55f;
+
+	UPROPERTY(EditAnywhere, Category = "Precision Strike")
+	float AccuracyOscillationSpeed = 1.5f; // seconds to go from 0 to 1 and back
+
+	bool bAccuracyMeterActive = false;
+	bool bAccuracyMeterIncreasing = true;
+	float AccuracyMeterValue = 0.0f;
+	
 };
 

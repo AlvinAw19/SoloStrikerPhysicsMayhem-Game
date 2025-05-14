@@ -55,3 +55,15 @@ void UInGameUI::NativeConstruct()
 	Super::NativeConstruct();
 	GameState = Cast<ASportsGameState>(GetWorld()->GetGameState());
 }
+
+void UInGameUI::UpdateAccuracyBar(float Value)
+{
+	if (AccuracyBar)
+	{
+		// Simulate oscillation using time
+		float TimeSeconds = GetWorld()->GetTimeSeconds();
+		float OscillatingValue = (FMath::Sin(TimeSeconds * 2.f) + 1.f) * 0.5f; // Range: 0 - 1
+
+		AccuracyBar->SetPercent(OscillatingValue);
+	}
+}

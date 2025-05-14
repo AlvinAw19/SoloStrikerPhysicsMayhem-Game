@@ -123,25 +123,25 @@ void ASportsGameCharacter::Kick()
 {
 	if (bInPrecisionMode && PrecisionTargetBall)
 	{
-		// Exit slow motion
+		
+		// === End slow motion and stop timer ===
 		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
 		GetWorld()->GetTimerManager().ClearTimer(PrecisionStrikeTimer);
 
-		// Calculate direction to goal
-		FVector BallLocation = PrecisionTargetBall->GetActorLocation();
-		FVector ToGoal = (GoalLocation - BallLocation).GetSafeNormal();
+		// === Determine strike power based on sweet spot ===
+		float StrikePower = (AccuracyMeterValue >= SweetSpotMin && AccuracyMeterValue <= SweetSpotMax)
+			? MaxStrikeForce
+			: MinStrikeForce;
 
-		// Apply straight force toward the goal
-		float StrikePower = MaxStrikeForce; 
-		FVector Impulse = ToGoal * StrikePower;
+		// === Launch the ball ===
+		FVector ToGoal = (GoalLocation - PrecisionTargetBall->GetActorLocation()).GetSafeNormal();
+		PrecisionTargetBall->BallMesh->AddImpulse(ToGoal * StrikePower, NAME_None, true);
 
-		// Launch the ball
-		PrecisionTargetBall->BallMesh->AddImpulse(Impulse, NAME_None, true);
-
-		// PrecisionTargetBall->BallMesh->AddAngularImpulseInDegrees(FVector(-1000.f, 0, 0));
-
-		// End precision mode
+		// === Reset state ===
 		bInPrecisionMode = false;
+		bAccuracyMeterActive = false;
+		AccuracyMeterValue = 0.0f;
+		if (InGameUI) InGameUI->UpdateAccuracyBar(0.0f);
 		PrecisionTargetBall = nullptr;
 		return;
 	}
@@ -314,6 +314,28 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
     		InGameUI->UpdateValues();
     	}
     }
+	// === Update sweet spot meter ===
+	if (bAccuracyMeterActive)
+	{
+		float Delta = DeltaSeconds / AccuracyOscillationSpeed;
+		AccuracyMeterValue += bAccuracyMeterIncreasing ? Delta : -Delta;
+
+		if (AccuracyMeterValue >= 1.0f)
+		{
+			AccuracyMeterValue = 1.0f;
+			bAccuracyMeterIncreasing = false;
+		}
+		else if (AccuracyMeterValue <= 0.0f)
+		{
+			AccuracyMeterValue = 0.0f;
+			bAccuracyMeterIncreasing = true;
+		}
+
+		if (InGameUI)
+		{
+			InGameUI->UpdateAccuracyBar(AccuracyMeterValue);
+		}
+	}
 }
 
 void ASportsGameCharacter::BeginPlay()

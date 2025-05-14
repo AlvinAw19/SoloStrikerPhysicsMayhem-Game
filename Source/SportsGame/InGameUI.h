@@ -43,4 +43,14 @@ public:
 	
     UPROPERTY(meta = (BindWidget))
 	UTextBlock* DistanceText;
+
+	UPROPERTY(meta = (BindWidget))
+	UProgressBar* AccuracyBar;
+	UFUNCTION(BlueprintCallable)
+	void UpdateAccuracyBar(float Value);
+
+	float CursorTime = 0.0f;
+	bool bIsAccuracyMeterActive = false;
+	float CursorSpeed = 1.0f; // Adjust for speed
+	float CursorPingPongDuration = 2.0f; // Time to go left to right
 };
