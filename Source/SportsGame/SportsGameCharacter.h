@@ -199,5 +199,21 @@ public:
 	bool bAccuracyMeterIncreasing = true;
 	float AccuracyMeterValue = 0.0f;
 	
+	
+	// UPROPERTY(EditAnywhere)
+ //     int CurrentEXP =0
+ //    ;
+ //    UPROPERTY
+ //    (EditAnywhere
+ //    )
+ //     int EXPToLevel = 50
+ //    ;
+ //    UPROPERTY
+ //    (EditAnywhere
+ //    )
+ //     float IncreaseMultiplier = 1.5
+ //    ;
+ //    void AddEXP
+ //    (int EXPToAdd);
 };
 

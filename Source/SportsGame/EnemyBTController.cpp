@@ -78,19 +78,18 @@ void AEnemyBTController::OnSensesUpdated(const TArray<AActor*>& UpdatedActors)
 	{
 		if(APawn* SensedPawn = Cast<APawn>(Actor))
 		{
-			if (ABall* SensedBall = Cast<ABall>(Actor))
-			{
-				TargetBall = SensedBall;
-				BlackboardComponent->SetValueAsBool("ChaseBall", true);
-				BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
-			}
-			
 			if(SensedPawn->IsPlayerControlled())
 			{
 				TargetPlayer = SensedPawn;
 				BlackboardComponent->SetValueAsBool("ChasePlayer", true);
 				BlackboardComponent->SetValueAsVector("PlayerPosition", TargetPlayer->GetActorLocation());
 			}
+		}
+		if (ABall* SensedBall = Cast<ABall>(Actor))
+		{
+			TargetBall = SensedBall;
+			BlackboardComponent->SetValueAsBool("ChaseBall", true);
+			BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
 		}
 	}
 }
