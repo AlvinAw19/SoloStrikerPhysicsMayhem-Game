@@ -151,7 +151,18 @@ void ASportsGameCharacter::Kick()
 			? (NearestGoal->GetActorLocation() - PrecisionTargetBall->GetActorLocation()).GetSafeNormal()
 			: GetActorForwardVector(); // fallback
 
-		PrecisionTargetBall->BallMesh->AddImpulse(ToGoal * StrikePower, NAME_None, true);
+		// Add upward lift
+		FVector CurlDirection = ToGoal + FVector(0.f, 0.f, 0.3f); // Add upward arc
+		CurlDirection = CurlDirection.GetSafeNormal();
+
+		PrecisionTargetBall->BallMesh->AddImpulse(CurlDirection * StrikePower, NAME_None, true);
+
+		if (StrikePower == MaxStrikeForce){
+			// Add curl spin (left-footed curl: counter-clockwise from above)
+			FVector SpinAxis = FVector(0.f, 0.f, 1.f); // Spin around vertical
+			float CurlStrength = 400.0f; // Adjust to get more/less curve
+			PrecisionTargetBall->BallMesh->AddAngularImpulseInDegrees(SpinAxis * CurlStrength, NAME_None, true);
+		}
 
 		// Reset
 		bInPrecisionMode = false;

@@ -173,7 +173,7 @@ public:
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float StrikeWindow = 10.0f; // Real-time seconds
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float MaxStrikeForce = 2000.f;
+	float MaxStrikeForce = 2500.f;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float MinStrikeForce = 100.f;
 
