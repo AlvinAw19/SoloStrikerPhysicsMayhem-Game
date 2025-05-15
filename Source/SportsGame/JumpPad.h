@@ -5,6 +5,7 @@
 #include "Interactable.h"
 #include "PhysicsEngine/PhysicsConstraintComponent.h"
 #include "CoreMinimal.h"
+#include "Components/BoxComponent.h"
 #include "GameFramework/Actor.h"
 #include "JumpPad.generated.h"
 
@@ -21,19 +22,42 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-	UPROPERTY(EditAnywhere)
-		UStaticMeshComponent* JumpPadMesh;
-	// UPROPERTY(EditAnywhere)
-	// 	UPhysicsConstraintComponent* Spring;
-	UPROPERTY(EditAnywhere)
-		float ResetTime = 5;
-	FTransform JumpPadInitial;
-	FTimerHandle JumpPadResetTimer;
+public:
+	UPROPERTY(VisibleAnywhere)
+	USceneComponent* Root;
 	
-	virtual void Interact_Implementation() override;
+	UPROPERTY(VisibleAnywhere)
+	UStaticMeshComponent* PadBase;
+
+	UPROPERTY(VisibleAnywhere)
+	UStaticMeshComponent* PadSurface;
+
+	UPROPERTY(VisibleAnywhere)
+	UPhysicsConstraintComponent* SpringConstraint;
+
+	UPROPERTY(VisibleAnywhere)
+	UBoxComponent* TriggerBox;
+
+	UPROPERTY(EditAnywhere)
+	float RestHeight = 110.f;
+
+	UPROPERTY(EditAnywhere)
+	float TargetLiftHeight = 160.f;
+
+	UPROPERTY(EditAnywhere)
+	float LaunchStrength = 3000.f;
+
+	UPROPERTY(EditAnywhere)
+	float ResetTime = 1.0f;
+
+	FTimerHandle ResetTimerHandle;
+
+	FTransform InitialTransform;
+
 	UFUNCTION()
-		void ResetJumpPad();
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+						UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+						bool bFromSweep, const FHitResult& SweepResult);
+
+	void ResetPad();
 };
