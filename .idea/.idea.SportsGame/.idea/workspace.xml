@@ -11,16 +11,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cb23de6c-eb49-4cd1-af29-07b5797691e4" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Content/Images/newBackground.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/Images/newLogo.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Images/Background.uasset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Images/Logo.uasset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/UI/BP_MainMenu.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/UI/BP_MainMenu.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.h" afterDir="false" />
-    </list>
+    <list default="true" id="cb23de6c-eb49-4cd1-af29-07b5797691e4" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -140,7 +131,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1747295467871</updated>
-      <workItem from="1747295470092" duration="3817000" />
+      <workItem from="1747295470092" duration="4033000" />
     </task>
     <servers />
   </component>
