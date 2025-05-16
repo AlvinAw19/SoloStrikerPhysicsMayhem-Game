@@ -37,7 +37,6 @@ void ABall::BeginPlay()
 void ABall::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
@@ -53,13 +52,15 @@ void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveCo
 	}
 }
 
+// Activates a power kick effect that shocks nearby enemies
 void ABall::ActivatePowerKick(float Radius, float Duration)
 {
 	bIsPowerKicked = true;
 	PowerKickEffectRadius = Radius;
 	PowerKickDuration = Duration;
 	PowerKickTimeRemaining = Duration;
-    
+	
+	// Set timer to affect enemies at short intervals
 	GetWorld()->GetTimerManager().SetTimer(
 		PowerKickTimerHandle, 
 		this, 
@@ -67,10 +68,12 @@ void ABall::ActivatePowerKick(float Radius, float Duration)
 		0.1f,
 		true
 	);
-
+	
+	// Set a timer to stop the power kick after duration
 	GetWorld()->GetTimerManager().SetTimer(
 		PowerKickDurationHandle,
-		[this]() {
+		[this]()
+		{
 			bIsPowerKicked = false;
 			GetWorld()->GetTimerManager().ClearTimer(PowerKickTimerHandle);
 		},
@@ -79,15 +82,17 @@ void ABall::ActivatePowerKick(float Radius, float Duration)
 	);
 }
 
+// Applies shockwave force to enemies within radius during power kick
 void ABall::AffectNearbyEnemies()
 {
 	if (!bIsPowerKicked) return;
 
-	PowerKickTimeRemaining -= 0.1f; // Decrement by timer interval
+	// Reduce remaining time for effect
+	PowerKickTimeRemaining -= 0.1f; 
     
-	// Use sphere sweep instead of overlap
+	// Sweep sphere to detect enemies in radius
 	FVector Start = GetActorLocation();
-	FVector End = Start; // Same start and end for sphere sweep
+	FVector End = Start; // End and Start is the same for the sweep
 	TArray<FHitResult> Hits;
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(PowerKickEffectRadius);
     
@@ -96,10 +101,11 @@ void ABall::AffectNearbyEnemies()
 		Start,
 		End,
 		FQuat::Identity,
-		ECC_Pawn, // Changed to match your Kick function
+		ECC_Pawn,
 		Sphere
 	);
 
+	// Apply force to all affected enemies
 	for (const FHitResult& Hit : Hits)
 	{
 		if (Hit.GetActor() && Hit.GetActor() != this)
@@ -111,14 +117,13 @@ void ABall::AffectNearbyEnemies()
 				FVector Direction = Enemy->GetActorLocation() - GetActorLocation();
 				Direction.Normalize();
                 
-				// Scale force by remaining duration (stronger at start)
 				float ForceScale = PowerKickTimeRemaining / PowerKickDuration;
-				Enemy->GetMesh()->AddImpulse(Direction * 2000.0f * ForceScale); // + FVector::UpVector * 100.0f * ForceScale
+				Enemy->GetMesh()->AddImpulse(Direction * 2000.0f * ForceScale);
 			}
 		}
 	}
 
-	// Visualize effect radius (fades as duration runs out)
+	// Draw debug sphere with fading transparency
 	float Alpha = PowerKickTimeRemaining / PowerKickDuration;
 	DrawDebugSphere(
 		GetWorld(), 

@@ -23,30 +23,37 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-	
 	UPROPERTY(EditAnywhere)
 	UStaticMeshComponent* BallMesh;
-
 	UPROPERTY()
 	AActor* LastTouch;
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+
+	// Whether the ball is currently performing a power kick
+	UPROPERTY(EditAnywhere)
 	bool bIsPowerKicked = false;
 
+	// Radius of the power kick effect
 	UPROPERTY(EditAnywhere)
 	float PowerKickEffectRadius = 300.0f;
 
+	// Duration the power kick effect lasts
 	UPROPERTY(EditAnywhere)
-	float PowerKickDuration = 3.0f;  // Duration in seconds
+	float PowerKickDuration = 3.0f;  // seconds
 
-	UFUNCTION(BlueprintCallable)
+	// Triggers the shockwave effect
+	UFUNCTION()
 	void ActivatePowerKick(float Radius = 300.0f, float Duration = 3.0f);
-
+	
+	// Applies effect to nearby enemies
 	UFUNCTION()
 	void AffectNearbyEnemies();
-
+	
+	// Timer for repeated effect checks
 	FTimerHandle PowerKickTimerHandle;
+	// Remaining time for power kick effect
 	float PowerKickTimeRemaining = 0.0f;
+	// Timer to end the power kick duration
 	FTimerHandle PowerKickDurationHandle;
 };
