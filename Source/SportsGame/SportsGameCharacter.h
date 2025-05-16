@@ -166,7 +166,7 @@ public:
 	
 	
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float PrecisionStrikeRange = 2000.f;
+	float PrecisionStrikeRange = 2500.f;
 	bool bPrecisionStrikeTriggered;
 	UPROPERTY(EditAnywhere, Category="Precision Strike")
 	float SlowMoFactor = 0.2f;

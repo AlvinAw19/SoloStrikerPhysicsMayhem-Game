@@ -45,7 +45,7 @@ public:
 	float TargetLiftHeight = 160.f;
 
 	UPROPERTY(EditAnywhere)
-	float LaunchStrength = 3000.f;
+	float LaunchStrength = 2500.f;
 
 	UPROPERTY(EditAnywhere)
 	float ResetTime = 1.0f;

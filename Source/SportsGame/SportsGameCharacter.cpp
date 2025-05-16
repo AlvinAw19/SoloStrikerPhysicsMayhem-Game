@@ -152,7 +152,7 @@ void ASportsGameCharacter::Kick()
 			: GetActorForwardVector(); // fallback
 
 		// Add upward lift
-		FVector CurlDirection = ToGoal + FVector(0.f, 0.f, 0.3f); // Add upward arc
+		FVector CurlDirection = ToGoal + FVector(0.f, 0.f, 0.2f); // Add upward arc
 		CurlDirection = CurlDirection.GetSafeNormal();
 
 		PrecisionTargetBall->BallMesh->AddImpulse(CurlDirection * StrikePower, NAME_None, true);

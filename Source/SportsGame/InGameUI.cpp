@@ -77,7 +77,7 @@ void UInGameUI::UpdateDistanceValues()
 		float Distance = MinDistance;
 		DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.0f"), Distance)));
 
-		FSlateColor TextColor = (Distance <= 2000.f)
+		FSlateColor TextColor = (Distance <= 2500.f)
 			? FSlateColor(FLinearColor::Green)
 			: FSlateColor(FLinearColor::Red);
 
