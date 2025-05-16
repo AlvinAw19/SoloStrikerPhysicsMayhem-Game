@@ -82,24 +82,25 @@ void AEnemy::StopRagdoll()
 	}
 }
 
+// Pushes the enemy with force and disables gravity briefly for a floating shockwave effect
 void AEnemy::ApplyShockwavePush(float ForceStrength, float DisableGravityTime, float InRagdollTime)
 {
     if (USkeletalMeshComponent* SkeletalMesh = GetMesh()) // Renamed to SkeletalMesh
     {
-        // 1. Initial Setup
+		// Enable ragdoll and turn off gravity temporarily
         SkeletalMesh->SetSimulatePhysics(true);
         SkeletalMesh->SetCollisionProfileName("Ragdoll");
         SkeletalMesh->SetEnableGravity(false); // First disable gravity
         
-        // 2. Calculate push direction (backward + slight upward)
+		// Calculate push direction (mostly backwards, slightly upwards)
         FVector PushDirection = -GetActorForwardVector();
         PushDirection.Z += 0.3f; // Slight upward push
         PushDirection.Normalize();
         
-        // 3. Apply initial force
+		// Apply the impulse force
         SkeletalMesh->AddImpulse(PushDirection * ForceStrength, NAME_None, true);
         
-        // 4. Restore gravity after short delay (floating effect)
+		// Re-enable gravity after delay
         GetWorld()->GetTimerManager().SetTimer(
             GravityTimerHandle,
             [this]() {
@@ -111,7 +112,7 @@ void AEnemy::ApplyShockwavePush(float ForceStrength, float DisableGravityTime, f
             false
         );
         
-        // 5. Return to normal after ragdoll duration
+		// Exit ragdoll and return to normal after delay
         GetWorld()->GetTimerManager().SetTimer(
             ShockwaveRagdollTimerHandle,
             [this, InRagdollTime]() {
@@ -127,7 +128,7 @@ void AEnemy::ApplyShockwavePush(float ForceStrength, float DisableGravityTime, f
                         FVector(0, 0, -88), 
                         FRotator(0, -90, 0)
                     );
-                    
+                	// Offset to avoid clipping into the ground
                     AddActorLocalOffset(FVector(0, 0, 30));
                 }
             },

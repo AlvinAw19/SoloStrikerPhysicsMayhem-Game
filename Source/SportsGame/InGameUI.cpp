@@ -2,12 +2,14 @@
 
 #include "SportsGameCharacter.h"
 #include "InGameUI.h"
-
-#include "Ball.h"
 #include "Goal.h"
 #include "EngineUtils.h"
 
-#include "Kismet/GameplayStatics.h"
+void UInGameUI::NativeConstruct()
+{
+	Super::NativeConstruct();
+	GameState = Cast<ASportsGameState>(GetWorld()->GetGameState());
+}
 
 void UInGameUI::UpdateValues()
 {
@@ -26,43 +28,23 @@ void UInGameUI::UpdateValues()
 	}
 }
 
+// Finds the nearest goal and updates distance display + color
 void UInGameUI::UpdateDistanceValues()
 {
-	// ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
-	// if (Ball && DistanceText)
-	// {
-	// 	float Distance = FVector::Dist(Player->GetActorLocation(), Ball->GetActorLocation()) / 10.f;
-	// 	DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), Distance)));
-	//
-	// 	FSlateColor TextColor;
-	//
-	// 	if (Distance < 30.f)
-	// 	{
-	// 		TextColor = FSlateColor(FLinearColor::Green);
-	// 	}
-	// 	else if (Distance < 60.f)
-	// 	{
-	// 		TextColor = FSlateColor(FLinearColor::Yellow);
-	// 	}
-	// 	else
-	// 	{
-	// 		TextColor = FSlateColor(FLinearColor::Red);
-	// 	}
-	//
-	// 	DistanceText->SetColorAndOpacity(TextColor);
-	// }
 	if (!Player || !DistanceText)
 		return;
 
 	AGoal* NearestGoal = nullptr;
 	float MinDistance = FLT_MAX;
 
+	// Iterate through all goal actors in the world
 	for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
 	{
 		AGoal* Goal = *It;
 		if (Goal)
 		{
 			float Dist = FVector::Dist(Player->GetActorLocation(), Goal->GetActorLocation());
+			// check if it is the closest goal found so far
 			if (Dist < MinDistance)
 			{
 				MinDistance = Dist;
@@ -73,10 +55,11 @@ void UInGameUI::UpdateDistanceValues()
 
 	if (NearestGoal)
 	{
-		// Show in whole Unreal units or divide by 10 if you still want "meters"
+		// Show distance in units
 		float Distance = MinDistance;
 		DistanceText->SetText(FText::FromString(FString::Printf(TEXT("%.0f"), Distance)));
 
+		// Green if less than or equal to 2500, red otherwise
 		FSlateColor TextColor = (Distance <= 2500.f)
 			? FSlateColor(FLinearColor::Green)
 			: FSlateColor(FLinearColor::Red);
@@ -86,14 +69,7 @@ void UInGameUI::UpdateDistanceValues()
 }
 
 
-
-void UInGameUI::NativeConstruct()
-{
-	Super::NativeConstruct();
-	GameState = Cast<ASportsGameState>(GetWorld()->GetGameState());
-}
-
-
+// Updates the accuracy bar fill (for precision strike - which is an oscillating meter)
 void UInGameUI::UpdateAccuracyBar(float Value)
 {
 	if (AccuracyBar)
@@ -102,6 +78,7 @@ void UInGameUI::UpdateAccuracyBar(float Value)
 	}
 }
 
+// Toggles visibility of accuracy bar
 void UInGameUI::SetAccuracyMeterVisible(bool bVisible)
 {
 	if (AccuracyBar) 
@@ -110,6 +87,7 @@ void UInGameUI::SetAccuracyMeterVisible(bool bVisible)
 	}
 }
 
+// Updates the radial slider countdown (for power kick duration)
 void UInGameUI::UpdatePowerKickCountdownSlider(float RemainingTime, float TotalTime)
 {
 	if (CountdownTimer && TotalTime > 0)

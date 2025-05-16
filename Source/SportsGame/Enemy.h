@@ -32,16 +32,20 @@ public:
 	ABall* Ball;
 
 	UPROPERTY(EditAnywhere)
-	float RagdollTime =5;
-	FTimerHandle RagdollTimerHandle;
-	FTimerHandle GravityTimerHandle;
-	FTimerHandle ShockwaveRagdollTimerHandle;
-
+	float RagdollTime = 5;
+	
 	UPROPERTY()
 	UBoxComponent* SpawnerBounds;
 
 	void Ragdoll();
+	// Restores enemy from ragdoll
 	UFUNCTION()
 	void StopRagdoll();
+	
+	// Applies shockwave push effect (impulse + float + auto-recover)
 	void ApplyShockwavePush(float ForceStrength, float DisableGravityTime, float InRagdollTime);
+		
+	FTimerHandle RagdollTimerHandle;
+	FTimerHandle GravityTimerHandle;
+	FTimerHandle ShockwaveRagdollTimerHandle;
 };
