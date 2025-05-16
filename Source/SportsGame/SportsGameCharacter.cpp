@@ -113,6 +113,7 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &ASportsGameCharacter::SprintEnd);
 
 		EnhancedInputComponent->BindAction(UseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::Use);
+		// Power Kick
 		EnhancedInputComponent->BindAction(PowerKickAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PowerKick);
 	}
 	else
@@ -123,17 +124,21 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 void ASportsGameCharacter::Kick()
 {
+	// If we are currently in precision mode and have a valid target ball
 	if (bInPrecisionMode && PrecisionTargetBall)
 	{
+		// Reset time dilation back to normal speed
 		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+
+		// Clear the timer that ends precision strike mode
 		GetWorld()->GetTimerManager().ClearTimer(PrecisionStrikeTimer);
 
-		// Determine power using AccuracyMeterValue and sweet spot range
+        // Check if accuracy meter value is within the sweet spot
 		float StrikePower = (AccuracyMeterValue >= SweetSpotMin && AccuracyMeterValue <= SweetSpotMax)
 			? MaxStrikeForce
 			: MinStrikeForce;
 
-		// Find nearest goal again to aim toward it
+        // Find the nearest goal to the ball, so we can aim at it
 		AGoal* NearestGoal = nullptr;
 		float MinDistanceToGoal = FLT_MAX;
 		for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
@@ -146,35 +151,39 @@ void ASportsGameCharacter::Kick()
 				NearestGoal = Goal;
 			}
 		}
-
+		
+		// Calculate direction to the nearest goal, or fallback to character's forward vector
 		FVector ToGoal = NearestGoal
 			? (NearestGoal->GetActorLocation() - PrecisionTargetBall->GetActorLocation()).GetSafeNormal()
 			: GetActorForwardVector(); // fallback
 
-		// Add upward lift
-		FVector CurlDirection = ToGoal + FVector(0.f, 0.f, 0.2f); // Add upward arc
+        // Add a bit of upward lift to the direction to create an arc in the kick
+		FVector CurlDirection = ToGoal + FVector(0.f, 0.f, 0.25f); // Add upward arc
 		CurlDirection = CurlDirection.GetSafeNormal();
 
+		// Apply impulse to the ball in the calculated direction multiplied by strike power
 		PrecisionTargetBall->BallMesh->AddImpulse(CurlDirection * StrikePower, NAME_None, true);
 
+		// If max strike force was applied, add spin to make the ball curve
 		if (StrikePower == MaxStrikeForce){
-			// Add curl spin (left-footed curl: counter-clockwise from above)
 			FVector SpinAxis = FVector(0.f, 0.f, 1.f); // Spin around vertical
-			float CurlStrength = 400.0f; // Adjust to get more/less curve
+			float CurlStrength = 400.0f; 
 			PrecisionTargetBall->BallMesh->AddAngularImpulseInDegrees(SpinAxis * CurlStrength, NAME_None, true);
 		}
 
-		// Reset
+        // Reset precision mode flags and UI
 		bInPrecisionMode = false;
 		if (InGameUI)
 		{
 			InGameUI->UpdateAccuracyBar(0.0f);
 			InGameUI->SetAccuracyMeterVisible(false);
 		}
+		// Clear the target ball pointer now that we kicked it
 		PrecisionTargetBall = nullptr;
 		return;
 	}
 	
+	// If not in precision mode, check cooldown timer before allowing kick
 	if(CurrentKickTimer >= KickCooldown)
 	{
 		CurrentKickTimer = 0;
@@ -193,6 +202,7 @@ void ASportsGameCharacter::Kick()
 				{
 					Ball->LastTouch = this;
 
+					// Find nearest goal to player for precision strike check
 					AGoal* NearestGoal = nullptr;
 					float MinDistanceToGoal = FLT_MAX;
 
@@ -206,25 +216,30 @@ void ASportsGameCharacter::Kick()
 							NearestGoal = Goal;
 						}
 					}
-
+					// Check if ball is near a goal for precision strike
 					bool bIsNearGoal = NearestGoal && FVector::Dist(Ball->GetActorLocation(), NearestGoal->GetActorLocation()) <= PrecisionStrikeRange;
 
 					if (bIsNearGoal)
 					{
+						// Enable precision mode and show accuracy meter UI
 						bInPrecisionMode = true;
 						if (InGameUI)
 						{
 							InGameUI->SetAccuracyMeterVisible(true);
 						}
+						// Set the ball as precision target
 						PrecisionTargetBall = Ball;
+						// Slow down time for precision strike effect
 						UGameplayStatics::SetGlobalTimeDilation(GetWorld(), SlowMoFactor);
-
+						// Set timer to end precision strike mode after window expires
 						GetWorld()->GetTimerManager().SetTimer(
 							PrecisionStrikeTimer,
 							[this]()
 							{
 								if (!PrecisionTargetBall) return;
+								// Restore normal time speed
 								UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+								// Reset precision mode
 								bInPrecisionMode = false;
 								PrecisionTargetBall = nullptr;
 							},
@@ -234,7 +249,7 @@ void ASportsGameCharacter::Kick()
 					}
 					else
 					{
-						// Regular kick
+						// Not near goal, so apply a regular kick impulse to the ball
 						FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
 						LaunchDirection.Normalize();
 						LaunchDirection *= 3;
@@ -347,7 +362,10 @@ void ASportsGameCharacter::StartStaminaRegen()
 void ASportsGameCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	
+	// Update distance-to-goal UI every frame
 	InGameUI -> UpdateDistanceValues();
+	
 	if(bIsSprinting)
     {
 		ReduceStamina(StaminaRate * DeltaSeconds);
@@ -364,15 +382,16 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
     		InGameUI->UpdateValues();
     	}
     }
+	// Update the oscillating accuracy bar value
 	if (InGameUI)
 	{
 		float TimeSeconds = GetWorld()->GetTimeSeconds();
-		float OscillatingValue = (FMath::Sin(TimeSeconds * 9.f) + 1.f) * 0.5f; // Faster swing
-
-		AccuracyMeterValue = OscillatingValue; // Store it for use in Kick()
-
+		float OscillatingValue = (FMath::Sin(TimeSeconds * 9.f) + 1.f) * 0.5f; // Value oscillates between 0-1
+		AccuracyMeterValue = OscillatingValue; // Value to use in Precision Strike
 		InGameUI->UpdateAccuracyBar(OscillatingValue); // Update the UI
 	}
+	
+	// Power kick timer countdown and UI update
 	if (bIsPowerKickTimerActive)
 	{
 		PowerKickRemainingTime -= DeltaSeconds;
@@ -381,7 +400,7 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 		{
 			InGameUI->UpdatePowerKickCountdownSlider(PowerKickRemainingTime, PowerKickTotalTime);
 		}
-
+		// Power kick expired
 		if (PowerKickRemainingTime <= 0.f)
 		{
 			RemovePowerKick();
@@ -392,6 +411,7 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 void ASportsGameCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	// Create and show in-game UI
 	if(InGameUIClass)
 	{
 		InGameUI = Cast<UInGameUI>(CreateWidget(GetGameInstance(), InGameUIClass));
@@ -433,10 +453,12 @@ void ASportsGameCharacter::EndStun()
 void ASportsGameCharacter::PowerKick()
 {
 	if (!bHasPowerKick) return;
+	// Use forward vector to define the hit area in front of player
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
 	TArray<FHitResult> Hits;
 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
-    
+
+	// Check for any overlapping actors 
 	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
 	DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::Red);
 
@@ -444,20 +466,19 @@ void ASportsGameCharacter::PowerKick()
 	{
 		if (Hit.GetActor() != this)
 		{
+			// If we hit the ball, apply power kick logic
 			ABall* Ball = Cast<ABall>(Hit.GetActor());
 			if (Ball)
 			{
 				Ball->LastTouch = this;
-				Ball->ActivatePowerKick(PowerKickRadius, 3.0f); // 3 second duration
-                
+				Ball->ActivatePowerKick(PowerKickRadius, 3.0f); // Special kick effects for 3 sec
+				// Launch ball forward with full high force
 				FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
 				LaunchDirection.Normalize();
 				LaunchDirection *= 3;
-				// LaunchDirection += FVector::UpVector * 3; // Higher launch
-                
 				Ball->BallMesh->AddImpulse(LaunchDirection * PowerKickPower);
 			}
-            
+			// If we hit an enemy, ragdoll and knock them back with upward force
 			AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 			if (Enemy)
 			{
@@ -475,13 +496,13 @@ void ASportsGameCharacter::PowerKick()
 void ASportsGameCharacter::AcquirePowerKick()
 {
 	if (!GetMesh()) return;
-	// Store original materials FIRST TIME ONLY
+	// Cache original materials if this is the first time
 	if (OriginalMaterials.Num() == 0)
 	{
 		OriginalMaterials = GetMesh()->GetMaterials();
 	}
     
-	// Clear existing timer
+	// Reset timer
 	GetWorld()->GetTimerManager().ClearTimer(PowerKickTimerHandle);
     
 	bHasPowerKick = true;
@@ -498,7 +519,7 @@ void ASportsGameCharacter::AcquirePowerKick()
 		DynamicMaterial->SetScalarParameterValue("GlowIntensity", 1.0f);
 	}
     
-	// Rest of your effects...
+	// Trigger VFX and lighting
 	PowerLight->SetIntensity(5000.f);
 	if (PowerUpEffect) PowerParticles->Activate(true);
     
@@ -507,7 +528,7 @@ void ASportsGameCharacter::AcquirePowerKick()
 		PowerKickTimerHandle,
 		this,
 		&ASportsGameCharacter::RemovePowerKick,
-		20.0f,
+		25.0f,
 		false
 	);
 }
@@ -519,7 +540,7 @@ void ASportsGameCharacter::RemovePowerKick()
 	bHasPowerKick = false;
 	bIsPowerKickTimerActive = false;
 	
-	// RESTORE original materials
+	// Restore original materials
 	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{
 		GetMesh()->SetMaterial(i, OriginalMaterials[i]);

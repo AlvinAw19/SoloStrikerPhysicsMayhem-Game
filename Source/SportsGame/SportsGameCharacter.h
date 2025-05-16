@@ -129,87 +129,75 @@ public:
 	void EndStun();
 	bool bIsStunned = false;
 	FTimerHandle StunHandle;
-
+	
+	// =============================
+	//        Power Kick System
+	// =============================
+	
+	// Power kick strength and area
 	UPROPERTY(EditAnywhere)
 	float PowerKickPower = 10000.0f;
 	UPROPERTY(EditAnywhere)
 	float PowerKickRadius = 300.0f;
-	UPROPERTY(EditAnywhere)
-	UInputAction* PowerKickAction;
-	UFUNCTION()
-	void PowerKick();
-
+	// Power kick state
 	UPROPERTY(EditAnywhere)
 	bool bHasPowerKick = false;
-
-	UFUNCTION(BlueprintCallable)
-	void AcquirePowerKick();
-
-	UFUNCTION(BlueprintCallable)
-	void RemovePowerKick();
-	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UPointLightComponent* PowerLight;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UParticleSystemComponent* PowerParticles;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Power Up")
-	UParticleSystem* PowerUpEffect;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Power Up")
-	FLinearColor PowerGlowColor = FLinearColor(1.0f, 0.65f, 0.0f, 1.0f);
-
-	FTimerHandle PowerKickTimerHandle;
-	UPROPERTY()
-	TArray<UMaterialInterface*> OriginalMaterials; // Store original materials
-	
-	
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float PrecisionStrikeRange = 2500.f;
-	bool bPrecisionStrikeTriggered;
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float SlowMoFactor = 0.2f;
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float StrikeWindow = 10.0f; // Real-time seconds
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float MaxStrikeForce = 2500.f;
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float MinStrikeForce = 100.f;
-
-	FTimerHandle PrecisionStrikeTimer;
-	bool bInPrecisionMode = false;
-
-	UPROPERTY()
-	ABall* PrecisionTargetBall = nullptr;
-	
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float SweetSpotMin = 0.4f;
-
-	UPROPERTY(EditAnywhere, Category="Precision Strike")
-	float SweetSpotMax = 0.6f;
-
-	bool bAccuracyMeterActive = false;
-	bool bAccuracyMeterIncreasing = true;
-	float AccuracyMeterValue = 0.0f;
-	
+	// Power kick timer
 	float PowerKickRemainingTime = 0.f;
 	const float PowerKickTotalTime = 20.f;
 	bool bIsPowerKickTimerActive = false;
-	// UPROPERTY(EditAnywhere)
- //     int CurrentEXP =0
- //    ;
- //    UPROPERTY
- //    (EditAnywhere
- //    )
- //     int EXPToLevel = 50
- //    ;
- //    UPROPERTY
- //    (EditAnywhere
- //    )
- //     float IncreaseMultiplier = 1.5
- //    ;
- //    void AddEXP
- //    (int EXPToAdd);
+	FTimerHandle PowerKickTimerHandle;
+
+	// Input action binding for power kick
+	UPROPERTY(EditAnywhere)
+	UInputAction* PowerKickAction;
+	
+	// Power Kick Function and Logic
+	UFUNCTION()
+	void PowerKick();
+	UFUNCTION()
+	void AcquirePowerKick();
+	UFUNCTION()
+	void RemovePowerKick();
+	
+	// Visual effects for power kick
+	UPROPERTY(EditAnywhere)
+	UPointLightComponent* PowerLight;
+	UPROPERTY(EditAnywhere)
+	UParticleSystemComponent* PowerParticles;
+	UPROPERTY(EditAnywhere)
+	UParticleSystem* PowerUpEffect;
+	UPROPERTY(EditAnywhere)
+	FLinearColor PowerGlowColor = FLinearColor(1.0f, 0.65f, 0.0f, 1.0f);
+	UPROPERTY(EditAnywhere)
+	TArray<UMaterialInterface*> OriginalMaterials; // Store original materials
+	
+	// =============================
+	//     Precision Strike System
+	// =============================
+
+	// Strike range and slow motion factor
+	UPROPERTY(EditAnywhere)
+	float PrecisionStrikeRange = 2500.f;
+	UPROPERTY(EditAnywhere)
+	float SlowMoFactor = 0.2f;
+	// Strike timing and force values
+	UPROPERTY(EditAnywhere)
+	float StrikeWindow = 10.0f; 
+	UPROPERTY(EditAnywhere)
+	float MaxStrikeForce = 2500.f;
+	UPROPERTY(EditAnywhere)
+	float MinStrikeForce = 100.f;
+	UPROPERTY(EditAnywhere)
+	ABall* PrecisionTargetBall = nullptr;
+	bool bInPrecisionMode = false;
+	// Sweet spot window for best timing
+	UPROPERTY(EditAnywhere)
+	float SweetSpotMin = 0.4f;
+	UPROPERTY(EditAnywhere)
+	float SweetSpotMax = 0.6f;
+	float AccuracyMeterValue = 0.0f;
+	FTimerHandle PrecisionStrikeTimer;
+	
 };
 
