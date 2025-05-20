@@ -32,6 +32,8 @@ public:
 	float PlayerEXPToLevel;
     UPROPERTY()
 	float PlayerKickPower;
+	UPROPERTY()
+	float PlayerCurrentKickCooldown;
 
 	UPROPERTY()
 	TArray<FVector> EnemyLocations;

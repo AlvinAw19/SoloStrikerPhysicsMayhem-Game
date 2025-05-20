@@ -37,6 +37,7 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 		SaveGame->PlayerKickPower = PlayerCharacter->KickPower;
 		SaveGame->PlayerCurrentEXP = PlayerCharacter->CurrentEXP;
 		SaveGame->PlayerEXPToLevel = PlayerCharacter->EXPToLevel;
+		SaveGame->PlayerCurrentKickCooldown = PlayerCharacter->CurrentKickTimer;
 		
 		TArray<AActor*> Enemies;
 		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
@@ -63,6 +64,7 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 	     PlayerCharacter->MaxStamina = LoadedGame->PlayerMaxStamina;
 	     PlayerCharacter->CurrentEXP = LoadedGame->PlayerCurrentEXP;
 	     PlayerCharacter->EXPToLevel = LoadedGame->PlayerEXPToLevel;
+    	 PlayerCharacter->CurrentKickTimer = LoadedGame->PlayerCurrentKickCooldown;
 	     PlayerCharacter->InGameUI->UpdateValues();
 	     for (int i = 0; i < LoadedGame->EnemyLocations.Num(); i++)
 	     {
