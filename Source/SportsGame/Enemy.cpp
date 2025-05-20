@@ -23,6 +23,7 @@ AEnemy::AEnemy()
 void AEnemy::BeginPlay()
 {
 	Super::BeginPlay();
+	Player = Cast<ASportsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
 	Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
     GetCharacterMovement()->bOrientRotationToMovement = true;
 	AActor* Spawner = UGameplayStatics::GetActorOfClass(GetWorld(), AEnemySpawner::StaticClass());
@@ -80,6 +81,7 @@ void AEnemy::StopRagdoll()
 	{
 		Cast<AEnemyBTController>(GetController())->BrainComponent->ResumeLogic("Moving Again!");
 	}
+	GetCharacterMovement()->GravityScale = 1;
 }
 
 // Pushes the enemy with force and disables gravity briefly for a floating shockwave effect
@@ -136,4 +138,14 @@ void AEnemy::ApplyShockwavePush(float ForceStrength, float DisableGravityTime, f
             false
         );
     }
+}
+
+void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+	if (Player)
+    {
+     Player->AddEXP(EXPAmount);
+    }
+
 }

@@ -6,6 +6,7 @@
 #include "Ball.h"
 #include "HitTextUI.h"
 #include "InGameUI.h"
+#include "PauseMenu.h"
 #include "Components/PointLightComponent.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
@@ -198,6 +199,21 @@ public:
 	float SweetSpotMax = 0.6f;
 	float AccuracyMeterValue = 0.0f;
 	FTimerHandle PrecisionStrikeTimer;
+
 	
+	UPROPERTY(EditAnywhere)
+	int CurrentEXP = 0;
+    UPROPERTY(EditAnywhere)
+	int EXPToLevel = 50;
+    UPROPERTY(EditAnywhere)
+	float IncreaseMultiplier = 1.5;
+    void AddEXP(int EXPToAdd);
+
+	UPROPERTY(EditAnywhere)
+	UInputAction* PauseAction;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UPauseMenu> PauseMenuClass;
+	UFUNCTION()
+	void PauseGame();
 };
 

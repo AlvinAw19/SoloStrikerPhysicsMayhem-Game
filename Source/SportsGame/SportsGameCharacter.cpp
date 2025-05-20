@@ -115,6 +115,9 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInputComponent->BindAction(UseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::Use);
 		// Power Kick
 		EnhancedInputComponent->BindAction(PowerKickAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PowerKick);
+
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PauseGame);
+
 	}
 	else
 	{
@@ -549,6 +552,35 @@ void ASportsGameCharacter::RemovePowerKick()
 	// Turn off effects
 	PowerLight->SetIntensity(0);
 	PowerParticles->Deactivate();
+}
+
+void ASportsGameCharacter::AddEXP(int EXPToAdd)
+{
+	CurrentEXP += EXPToAdd;
+	while(CurrentEXP > EXPToLevel)
+	{
+		CurrentEXP -= EXPToLevel;
+		EXPToLevel *= IncreaseMultiplier;
+		KickPower *= IncreaseMultiplier;
+		MaxStamina *= IncreaseMultiplier;
+		ReduceStamina(-MaxStamina);
+	}
+	InGameUI->UpdateValues();
+}
+
+void ASportsGameCharacter::PauseGame()
+{
+	if(!UGameplayStatics::IsGamePaused(GetWorld()))
+	{
+		UGameplayStatics::SetGamePaused(GetWorld(), true);
+		UPauseMenu* PauseMenu = Cast<UPauseMenu>(CreateWidget(GetGameInstance(),PauseMenuClass));
+		if(PauseMenu)
+		{
+			GetWorld()->GetFirstPlayerController()->SetShowMouseCursor(true);
+			GetWorld()->GetFirstPlayerController()->SetInputMode(FInputModeUIOnly());
+			PauseMenu->AddToViewport();
+		}
+	}
 }
 
 void ASportsGameCharacter::Move(const FInputActionValue& Value)
