@@ -1,5 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "NiagaraComponent.h"
 #include "SportsGameCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "Interactable.h"
@@ -285,6 +286,11 @@ void ASportsGameCharacter::Kick()
 					}
 				}
 			}
+		}
+		if(KickEffectClass)
+		{
+			UNiagaraComponent* SpawnedEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), KickEffectClass, GetActorLocation(), GetActorRotation());
+			SpawnedEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
 		}
 	}
 }

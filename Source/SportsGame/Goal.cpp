@@ -4,6 +4,7 @@
 #include "Goal.h"
 #include "SportsGameCharacter.h"
 #include "SportsGameState.h"
+#include "NiagaraComponent.h"               
 
 // Sets default values
 AGoal::AGoal()
@@ -56,6 +57,11 @@ void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPr
      			{
      				GameState->Score(false,1);
      			}
+     		}
+     		if(GoalParticleClass)
+     		{
+     			UNiagaraComponent* SpawnedEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GoalParticleClass, Ball->BallMesh->GetComponentLocation());
+     			SpawnedEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
      		}
      			Ball->Destroy();
      			GetWorld()->SpawnActor(BallClass, &BallSpawn);

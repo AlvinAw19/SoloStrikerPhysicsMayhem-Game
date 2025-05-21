@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "NiagaraFunctionLibrary.h"
 #include "CoreMinimal.h"
 #include "Ball.h"
 #include "HitTextUI.h"
@@ -215,5 +216,8 @@ public:
 	TSubclassOf<UPauseMenu> PauseMenuClass;
 	UFUNCTION()
 	void PauseGame();
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* KickEffectClass;
 };
 

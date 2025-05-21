@@ -5,6 +5,7 @@
 #include "Ball.h"
 #include "Components/BoxComponent.h"
 #include "CoreMinimal.h"
+#include "NiagaraSystem.h"
 #include "GameFramework/Actor.h"
 #include "Goal.generated.h"
 
@@ -38,4 +39,7 @@ public:
 	UFUNCTION()
 		void OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bSweep,
 			const FHitResult& Hit);
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* GoalParticleClass;
 };
