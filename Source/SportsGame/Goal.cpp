@@ -63,6 +63,7 @@ void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPr
      			UNiagaraComponent* SpawnedEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GoalParticleClass, Ball->BallMesh->GetComponentLocation());
      			SpawnedEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
      		}
+     			Ball->Spotlight->Destroy();
      			Ball->Destroy();
      			GetWorld()->SpawnActor(BallClass, &BallSpawn);
      		}

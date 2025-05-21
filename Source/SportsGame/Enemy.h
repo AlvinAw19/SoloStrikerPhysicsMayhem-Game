@@ -4,6 +4,7 @@
 
 #include "Ball.h"
 #include "CoreMinimal.h"
+#include "IcePack.h"
 #include "SportsGameCharacter.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/Character.h"
@@ -55,4 +56,7 @@ public:
     UPROPERTY()
 	ASportsGameCharacter* Player;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AIcePack> IcePackClass;
 };

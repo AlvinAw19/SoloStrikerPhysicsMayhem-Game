@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/PointLightComponent.h"
 #include "GameFramework/Actor.h"
 #include "IcePack.generated.h"
 
@@ -22,5 +23,29 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* Mesh;
+	UPROPERTY(EditAnywhere)
+	UPointLightComponent* PointLight;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* IceMaterialClass;
+	UPROPERTY()
+	UMaterialInstanceDynamic* IceMaterialInstance;
 
+	UPROPERTY(EditAnywhere)
+	FVector TargetOffset = FVector(0,0, 50);
+	UPROPERTY(EditAnywhere)
+	float StartingIntensity = 5000;
+	UPROPERTY(EditAnywhere)
+	float StartingEmissive = 5;
+	UPROPERTY(EditAnywhere)
+	float StartingTransparency = 1;
+	UPROPERTY(EditAnywhere)
+	float MaxLifeTime = 5;
+
+	float CurrentLifeTime;
+	FVector InitialPosition;
+	FTimerHandle SpawnTimer;
+	UFUNCTION()
+	void OnMeshOverlap(UPrimitiveComponent* OverlapComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int BodyIndex, bool bSweep, const FHitResult& Hit);
 };

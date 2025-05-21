@@ -65,6 +65,11 @@ void AEnemy::StopRagdoll()
 	{
 		if (!UKismetMathLibrary::IsPointInBox(GetMesh()->GetComponentLocation(), SpawnerBounds->GetComponentLocation(), SpawnerBounds->GetScaledBoxExtent()))
 		{
+			if(IcePackClass)
+			{
+				FVector SpawnLocation = GetActorLocation() + FVector(0,0,50);
+				GetWorld()->SpawnActor(IcePackClass, &SpawnLocation);
+			}
 			Destroy();
 			return;
 		}

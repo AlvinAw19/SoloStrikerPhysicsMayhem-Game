@@ -4,6 +4,7 @@
 
 #include "Engine/EngineTypes.h"  
 #include "CoreMinimal.h"
+#include "DynamicSpotlight.h"
 #include "GameFramework/Actor.h"
 #include "Ball.generated.h"
 
@@ -56,4 +57,9 @@ public:
 	float PowerKickTimeRemaining = 0.0f;
 	// Timer to end the power kick duration
 	FTimerHandle PowerKickDurationHandle;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ADynamicSpotlight> DynamicSpotlightClass;
+	UPROPERTY()
+	ADynamicSpotlight* Spotlight;
 };
