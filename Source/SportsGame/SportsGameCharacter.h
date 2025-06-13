@@ -51,6 +51,24 @@ class ASportsGameCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
+	// Niagara system component for power kick aura
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX", meta = (AllowPrivateAccess = "true"))
+	UNiagaraComponent* SprintEffectComponent;
+
+	// Niagara system component for power kick aura
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX", meta = (AllowPrivateAccess = "true"))
+	UNiagaraComponent* PowerUpEffectComponent;
+
+	// Material to apply to the overlay mesh during power-up
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* OverlayMaterial;
+
+	// Overlay mesh for effects like fire, power aura, etc.
+	UPROPERTY(VisibleAnywhere)
+	USkeletalMeshComponent* OverlayMesh;
+
+
+	
 public:
 	ASportsGameCharacter();
 	
@@ -66,6 +84,7 @@ protected:
 	virtual void NotifyControllerChanged() override;
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
 
 public:
 	/** Returns CameraBoom subobject **/
@@ -219,5 +238,11 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* KickEffectClass;
+	
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* SprintEffectClass;
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* PowerUpEffectClass;
 };
 

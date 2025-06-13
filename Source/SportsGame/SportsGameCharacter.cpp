@@ -75,6 +75,22 @@ ASportsGameCharacter::ASportsGameCharacter()
 	PowerParticles->SetupAttachment(GetMesh());
 	PowerParticles->SetRelativeLocation(FVector(0, 0, 50));
 	PowerParticles->bAutoActivate = false;
+	
+	// Create Niagara component and attach it to the capsule
+	SprintEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("SprintEffectComponent"));
+	SprintEffectComponent->SetupAttachment(GetCapsuleComponent());
+	SprintEffectComponent->SetAutoActivate(false); // We will activate it manually
+
+	PowerUpEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("PowerKickEffectComponent"));
+	PowerUpEffectComponent->SetupAttachment(GetCapsuleComponent());
+	PowerUpEffectComponent->SetAutoActivate(false);
+
+	OverlayMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("OverlayMesh"));
+	OverlayMesh->SetupAttachment(GetMesh()); // Attach to body
+	OverlayMesh->SetMasterPoseComponent(GetMesh()); // Sync animation
+	OverlayMesh->SetVisibility(false); // Hide until needed
+	OverlayMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Don't interfere
+
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -298,16 +314,22 @@ void ASportsGameCharacter::Kick()
 
 void ASportsGameCharacter::SprintStart()
 {
-	if (!bIsSprinting)
+	if (!bIsSprinting && CurrentStamina > 0)
 	{
-		if (CurrentStamina > 0)
+		GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
+		bIsSprinting = true;
+		bIsStaminaRegen = false;
+
+		// Activate Sprint VFX
+		if (SprintEffectComponent && SprintEffectClass)
 		{
-			GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
-			bIsSprinting = true;
-			bIsStaminaRegen = false;
+			SprintEffectComponent->SetAsset(SprintEffectClass);
+			SprintEffectComponent->SetRelativeLocation(FVector(0.f, 0.f, -90.f)); // Position around feet
+			SprintEffectComponent->Activate(true);
 		}
 	}
 }
+
 
 void ASportsGameCharacter::SprintEnd()
 {
@@ -315,9 +337,17 @@ void ASportsGameCharacter::SprintEnd()
 	{
 		GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
 		bIsSprinting = false;
+
+		// Deactivate Sprint VFX
+		if (SprintEffectComponent)
+		{
+			SprintEffectComponent->Deactivate();
+		}
+
 		GetWorld()->GetTimerManager().SetTimer(StaminaRegenHandle, this, &ASportsGameCharacter::StartStaminaRegen, StaminaRefreshCooldown);
 	}
 }
+
 
 void ASportsGameCharacter::Use()
 {
@@ -430,6 +460,8 @@ void ASportsGameCharacter::BeginPlay()
 		InGameUI->AddToViewport();
 		InGameUI->SetAccuracyMeterVisible(false);
 	}
+	OverlayMesh->SetSkeletalMesh(GetMesh()->SkeletalMesh); // Use same mesh as base
+
 }
 
 void ASportsGameCharacter::ReduceStamina(float Amount)
@@ -463,6 +495,24 @@ void ASportsGameCharacter::EndStun()
 void ASportsGameCharacter::PowerKick()
 {
 	if (!bHasPowerKick) return;
+	// if (PowerUpEffectClass)
+	// {
+	// 	UNiagaraComponent* PowerUpEffect = UNiagaraFunctionLibrary::SpawnSystemAttached(
+	// 		PowerUpEffectClass,
+	// 		GetCapsuleComponent(),              // Attach to the Capsule Component
+	// 		NAME_None,                          // Or use a custom socket name if needed
+	// 		FVector::ZeroVector,                // Offset position
+	// 		FRotator::ZeroRotator,              // Offset rotation
+	// 		EAttachLocation::SnapToTarget,      // Use component's origin
+	// 		true                                // Auto destroy
+	// 	);
+	// 	if (PowerUpEffect)
+	// 	{
+	// 		PowerUpEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
+	// 	}
+	// }
+
+
 	// Use forward vector to define the hit area in front of player
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
 	TArray<FHitResult> Hits;
@@ -528,10 +578,24 @@ void ASportsGameCharacter::AcquirePowerKick()
 		DynamicMaterial->SetVectorParameterValue("GlowColor", PowerGlowColor);
 		DynamicMaterial->SetScalarParameterValue("GlowIntensity", 1.0f);
 	}
-    
-	// Trigger VFX and lighting
+	if (OverlayMaterial && OverlayMesh)
+	{
+		OverlayMesh->SetMaterial(0, OverlayMaterial); // Fire or glow material
+		OverlayMesh->SetMaterial(1, OverlayMaterial); // Fire or glow material
+		OverlayMesh->SetVisibility(true);
+	}
+
+
+
+	// // Trigger VFX and lighting
 	PowerLight->SetIntensity(5000.f);
 	if (PowerUpEffect) PowerParticles->Activate(true);
+	
+	if (PowerUpEffectComponent && PowerUpEffectClass)
+	{
+		PowerUpEffectComponent->SetAsset(PowerUpEffectClass);
+		PowerUpEffectComponent->Activate(true);
+	}
     
 	// Set 20-second timer
 	GetWorld()->GetTimerManager().SetTimer(
@@ -549,12 +613,23 @@ void ASportsGameCharacter::RemovePowerKick()
     
 	bHasPowerKick = false;
 	bIsPowerKickTimerActive = false;
-	
-	// Restore original materials
+	// In RemovePowerKick()
+	if (PowerUpEffectComponent)
+	{
+		PowerUpEffectComponent->Deactivate();
+	}
 	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{
 		GetMesh()->SetMaterial(i, OriginalMaterials[i]);
 	}
+
+	if (OverlayMesh)
+	{
+		OverlayMesh->SetVisibility(false);
+		OverlayMesh->SetMaterial(0, nullptr); // Clear if needed
+		OverlayMesh->SetMaterial(1, nullptr); // Clear if needed
+	}
+
     
 	// Turn off effects
 	PowerLight->SetIntensity(0);
