@@ -2,10 +2,12 @@
 
 
 #include "EnemyBTController.h"
-
 #include "Ball.h"
+#include "Enemy.h"
+#include "Goal.h"
 #include "SportsGameCharacter.h"
 #include "SportsGameState.h"
+#include "EngineUtils.h"
 
 AEnemyBTController::AEnemyBTController()
 {
@@ -44,7 +46,10 @@ void AEnemyBTController::Tick(float DeltaSeconds)
 	}
 	if (TargetBall)
 	{
+		// FVector TowardsBall = TargetBall->GetActorLocation() - GetPawn()->GetActorLocation();
+		// FVector SlightlyPastBall = TargetBall->GetActorLocation() + TowardsBall.Normalize() * 50;
 		BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
+		// CheckAndShootBall();
 	}
 }
 
@@ -123,6 +128,58 @@ void AEnemyBTController::StunPlayer()
 		if (Cast<ASportsGameCharacter>(TargetPlayer))
 		{
 			Cast<ASportsGameCharacter>(TargetPlayer)->StartStun();
+		}
+	}
+}
+
+void AEnemyBTController::CheckAndShootBall()
+{
+	if (!TargetBall || !GetPawn()) return;
+    
+	// Find nearest goal
+	AGoal* NearestGoal = nullptr;
+	float MinDistanceToGoal = FLT_MAX;
+    
+	for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+	{
+		AGoal* Goal = *It;
+		float Dist = FVector::Dist(TargetBall->GetActorLocation(), Goal->GetActorLocation());
+		if (Dist < MinDistanceToGoal)
+		{
+			MinDistanceToGoal = Dist;
+			NearestGoal = Goal;
+		}
+	}
+
+	// If within shooting distance and we have a goal
+	if (NearestGoal && MinDistanceToGoal <= ShootDistanceThreshold)
+	{
+		// Check if ball is in front of enemy
+		FVector ToBall = TargetBall->GetActorLocation() - GetPawn()->GetActorLocation();
+		ToBall.Z = 0; 
+		ToBall.Normalize();
+        
+		FVector Forward = GetPawn()->GetActorForwardVector();
+		Forward.Z = 0;
+		Forward.Normalize();
+        
+		float DotProduct = FVector::DotProduct(ToBall, Forward);
+        
+		// Only shoot if ball is in front 
+		if (DotProduct > 0)
+		{
+			// Calculate direction to goal
+			FVector ToGoal = (NearestGoal->GetActorLocation() - TargetBall->GetActorLocation()).GetSafeNormal();
+            
+			// Add upward arc
+			FVector CurlDirection = ToGoal + FVector(0.f, 0.f, 0.25f);
+			CurlDirection = CurlDirection.GetSafeNormal();
+            
+			// Apply impulse to ball
+			TargetBall->BallMesh->AddImpulse(CurlDirection * 500, NAME_None, true);
+			TargetBall->LastTouch = GetPawn(); 
+			TargetBall = nullptr;
+			BlackboardComponent->SetValueAsBool("ChaseBall", false);
 		}
 	}
 }

@@ -183,6 +183,7 @@ void ASportsGameCharacter::Kick()
 			InGameUI->SetAccuracyMeterVisible(false);
 		}
 		// Clear the target ball pointer now that we kicked it
+		PrecisionTargetBall->LastTouch = this;
 		PrecisionTargetBall = nullptr;
 		return;
 	}

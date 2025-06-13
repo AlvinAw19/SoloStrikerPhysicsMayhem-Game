@@ -7,6 +7,7 @@
 #include "Perception/AIPerceptionComponent.h"
 #include "CoreMinimal.h"
 #include "AIController.h"
+#include "Ball.h"
 #include "EnemyBTController.generated.h"
 
 
@@ -54,5 +55,11 @@ public:
 	void UpdateStunCheck();
 	void StunPlayer();
 	UPROPERTY()
-	AActor* TargetBall;
+	ABall* TargetBall;
+
+	UPROPERTY(EditAnywhere)
+	float ShootDistanceThreshold = 3000.0f;
+
+	UFUNCTION()
+	void CheckAndShootBall();
 };
