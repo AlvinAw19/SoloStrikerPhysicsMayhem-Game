@@ -14,7 +14,9 @@ class SPORTSGAME_API ASportsGameState : public AGameStateBase
 {
 	GENERATED_BODY()
 public:
+	UPROPERTY()
 	int PlayerScore = 0;
+	UPROPERTY()
 	int EnemyScore = 0;
 
 	void Score(bool bPlayerTeam, int Amount);

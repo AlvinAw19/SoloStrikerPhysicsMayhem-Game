@@ -34,6 +34,16 @@ public:
 	float PlayerKickPower;
 	UPROPERTY()
 	float PlayerCurrentKickCooldown;
+	UPROPERTY()
+	int32 SavedPlayerScore;
+	UPROPERTY()
+	int32 SavedEnemyScore;
+	UPROPERTY()
+	TArray<FTransform> TrapdoorLeftDoorTransforms;
+	UPROPERTY()
+	TArray<FTransform> TrapdoorRightDoorTransforms;
+	UPROPERTY()
+	TArray<bool> TrapdoorPhysicsStates; 
 
 	UPROPERTY()
 	TArray<FVector> EnemyLocations;
@@ -45,4 +55,13 @@ public:
 	TArray<FVector> EnemyMeshLocations;
 	UPROPERTY()
 	TArray<FVector> EnemyMeshVelocities;
+
+	UPROPERTY()
+	FVector BallLocation;
+	UPROPERTY()
+	FVector BallVelocity;
+	UPROPERTY()
+	bool bBallIsPowerKicked;
+	UPROPERTY()
+	float BallPowerKickTimeRemaining;
 };

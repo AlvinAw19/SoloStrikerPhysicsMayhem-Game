@@ -3,6 +3,7 @@
 #include "SportsGameGameMode.h"
 #include "SportsGameCharacter.h"
 #include "SportsGameGameInstance.h"
+#include "Trapdoor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
@@ -51,6 +52,42 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 			SaveGame->EnemyMeshVelocities.Add(CurrentEnemy->GetMesh()->GetComponentVelocity());
 		}
 	}
+
+	ASportsGameState* SportsGameGameState = GetGameState<ASportsGameState>();
+	if(SportsGameGameState && SaveGame)
+	{
+		SaveGame->SavedPlayerScore = SportsGameGameState->PlayerScore;
+		SaveGame->SavedEnemyScore = SportsGameGameState->EnemyScore;
+	}
+
+	// In the Save function, after saving other actors
+	TArray<AActor*> Balls;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABall::StaticClass(), Balls);
+	if(Balls.Num() > 0 && SaveGame)
+	{
+		ABall* Ball = Cast<ABall>(Balls[0]); 
+		if(Ball)
+		{
+			SaveGame->BallLocation = Ball->GetActorLocation();
+			SaveGame->BallVelocity = Ball->BallMesh->GetPhysicsLinearVelocity();
+			SaveGame->bBallIsPowerKicked = Ball->bIsPowerKicked;
+			SaveGame->BallPowerKickTimeRemaining = Ball->PowerKickTimeRemaining;
+		}
+	}
+
+	// Save trapdoor states
+	TArray<AActor*> Trapdoors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATrapdoor::StaticClass(), Trapdoors);
+	for(AActor* TrapdoorActor : Trapdoors)
+	{
+		ATrapdoor* Trapdoor = Cast<ATrapdoor>(TrapdoorActor);
+		if(Trapdoor)
+		{
+			SaveGame->TrapdoorLeftDoorTransforms.Add(Trapdoor->LeftDoor->GetComponentTransform());
+			SaveGame->TrapdoorRightDoorTransforms.Add(Trapdoor->RightDoor->GetComponentTransform());
+			SaveGame->TrapdoorPhysicsStates.Add(Trapdoor->LeftDoor->IsSimulatingPhysics());
+		}
+	}
 }
 
 void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
@@ -84,6 +121,93 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 		     }
 		}
     }
+	ASportsGameState* SportsGameGameState = GetGameState<ASportsGameState>();
+	if(SportsGameGameState)
+	{
+		SportsGameGameState->PlayerScore = LoadedGame->SavedPlayerScore;
+		SportsGameGameState->EnemyScore = LoadedGame->SavedEnemyScore;
+    
+		// Update UI if needed
+		if(PlayerCharacter && PlayerCharacter->InGameUI)
+		{
+			PlayerCharacter->InGameUI->UpdateValues();
+		}
+	}
+
+	// Load trapdoor states
+	TArray<AActor*> Trapdoors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATrapdoor::StaticClass(), Trapdoors);
+	for(int32 i = 0; i < Trapdoors.Num() && i < LoadedGame->TrapdoorLeftDoorTransforms.Num(); i++)
+	{
+		ATrapdoor* Trapdoor = Cast<ATrapdoor>(Trapdoors[i]);
+		if(Trapdoor)
+		{
+			// Reset any active timers
+			Trapdoor->GetWorld()->GetTimerManager().ClearTimer(Trapdoor->ResetTimerHandle);
+        
+			// Restore physics state
+			Trapdoor->LeftDoor->SetSimulatePhysics(LoadedGame->TrapdoorPhysicsStates[i]);
+			Trapdoor->RightDoor->SetSimulatePhysics(LoadedGame->TrapdoorPhysicsStates[i]);
+        
+			// Restore transforms
+			if(!LoadedGame->TrapdoorPhysicsStates[i])
+			{
+				Trapdoor->LeftDoor->SetWorldTransform(LoadedGame->TrapdoorLeftDoorTransforms[i]);
+				Trapdoor->RightDoor->SetWorldTransform(LoadedGame->TrapdoorRightDoorTransforms[i]);
+			}
+			else
+			{
+				// If physics was active, just set location/rotation but keep physics
+				Trapdoor->LeftDoor->SetWorldLocationAndRotation(
+					LoadedGame->TrapdoorLeftDoorTransforms[i].GetLocation(),
+					LoadedGame->TrapdoorLeftDoorTransforms[i].GetRotation()
+				);
+				Trapdoor->RightDoor->SetWorldLocationAndRotation(
+					LoadedGame->TrapdoorRightDoorTransforms[i].GetLocation(),
+					LoadedGame->TrapdoorRightDoorTransforms[i].GetRotation()
+				);
+			}
+		}
+	}
+
+	// In the Load function, after loading other actors
+	TArray<AActor*> Balls;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABall::StaticClass(), Balls);
+	if(Balls.Num() > 0 && LoadedGame)
+	{
+		ABall* Ball = Cast<ABall>(Balls[0]); // Assuming there's only one ball
+		if(Ball)
+		{
+			Ball->SetActorLocation(LoadedGame->BallLocation);
+			Ball->BallMesh->SetPhysicsLinearVelocity(LoadedGame->BallVelocity);
+			Ball->bIsPowerKicked = LoadedGame->bBallIsPowerKicked;
+			Ball->PowerKickTimeRemaining = LoadedGame->BallPowerKickTimeRemaining;
+        
+			// Handle power kick state if needed
+			if(Ball->bIsPowerKicked && Ball->PowerKickTimeRemaining > 0)
+			{
+				// Restart the power kick effect
+				Ball->GetWorld()->GetTimerManager().SetTimer(
+					Ball->PowerKickTimerHandle, 
+					Ball, 
+					&ABall::AffectNearbyEnemies, 
+					0.1f, // interval
+					true // looping
+				);
+            
+				// Set timer to end the power kick
+				Ball->GetWorld()->GetTimerManager().SetTimer(
+					Ball->PowerKickDurationHandle, 
+					[Ball]() {
+						Ball->bIsPowerKicked = false;
+						Ball->GetWorld()->GetTimerManager().ClearTimer(Ball->PowerKickTimerHandle);
+					},
+					Ball->PowerKickTimeRemaining,
+					false // not looping
+				);
+			}
+		}
+	}
 }
 
 void ASportsGameGameMode::PostBeginPlay()
