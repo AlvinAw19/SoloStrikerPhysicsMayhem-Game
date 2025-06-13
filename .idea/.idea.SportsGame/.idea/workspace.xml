@@ -13,19 +13,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="066f8ff8-d22a-4d5f-bbf1-0479a63b53d0" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/6/HR/XAW9XI5QK1LJ0MKQRKPQAT.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Source/SportsGame/ShootBallTask.cpp" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Source/SportsGame/ShootBallTask.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SportsGame/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/0/N0/853ZNHTHUERZBCI5ACZJKG.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/0/N0/853ZNHTHUERZBCI5ACZJKG.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/VT/3OV6DS8J39FZTT35VH33SP.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/VT/3OV6DS8J39FZTT35VH33SP.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/BG/LJYYF4NABW2CJ42WV1DHGP.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/BG/LJYYF4NABW2CJ42WV1DHGP.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/3/WF/Q0XSEQA4XE4TYF61EENEGW.uasset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/5/EY/WRZIHR050TW8DWP0IUOIPL.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/5/EY/WRZIHR050TW8DWP0IUOIPL.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBlackboard.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBlackboard.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/EJ/PGUWWHRTS59S34GKBX0OUI.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/EJ/PGUWWHRTS59S34GKBX0OUI.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/EnemyBTController.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SportsGame/SportsGameCharacter.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -165,7 +157,7 @@
       <option name="presentableId" value="Default" />
       <updated>1747806813262</updated>
       <workItem from="1747806813264" duration="2000" />
-      <workItem from="1749786028628" duration="10734000" />
+      <workItem from="1749786028628" duration="16117000" />
     </task>
     <servers />
   </component>

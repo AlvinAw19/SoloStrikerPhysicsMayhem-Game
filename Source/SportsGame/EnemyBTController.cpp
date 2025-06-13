@@ -46,10 +46,28 @@ void AEnemyBTController::Tick(float DeltaSeconds)
 	}
 	if (TargetBall)
 	{
-		// FVector TowardsBall = TargetBall->GetActorLocation() - GetPawn()->GetActorLocation();
-		// FVector SlightlyPastBall = TargetBall->GetActorLocation() + TowardsBall.Normalize() * 50;
 		BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
-		// CheckAndShootBall();
+
+		const FVector ToBall = TargetBall->GetActorLocation() - GetPawn()->GetActorLocation();
+		const float DistToBall = ToBall.Size();
+
+		if (DistToBall <= 300.f)
+		{
+			// Check if ball is in front
+			FVector ToBallFlat = ToBall;
+			ToBallFlat.Z = 0;
+			ToBallFlat.Normalize();
+
+			FVector Forward = GetPawn()->GetActorForwardVector();
+			Forward.Z = 0;
+			Forward.Normalize();
+
+			float Dot = FVector::DotProduct(ToBallFlat, Forward);
+			if (Dot > 0.5f) // Ball is generally in front
+			{
+				BlackboardComponent->SetValueAsBool("ShootBall", true);
+			}
+		}
 	}
 }
 
@@ -166,7 +184,7 @@ void AEnemyBTController::CheckAndShootBall()
 		float DotProduct = FVector::DotProduct(ToBall, Forward);
         
 		// Only shoot if ball is in front 
-		if (DotProduct > 0)
+		if (DotProduct > 0.5f && BlackboardComponent->GetValueAsBool("ShootBall"))
 		{
 			// Calculate direction to goal
 			FVector ToGoal = (NearestGoal->GetActorLocation() - TargetBall->GetActorLocation()).GetSafeNormal();
@@ -176,10 +194,11 @@ void AEnemyBTController::CheckAndShootBall()
 			CurlDirection = CurlDirection.GetSafeNormal();
             
 			// Apply impulse to ball
-			TargetBall->BallMesh->AddImpulse(CurlDirection * 500, NAME_None, true);
+			TargetBall->BallMesh->AddImpulse(CurlDirection * 300, NAME_None, true);
 			TargetBall->LastTouch = GetPawn(); 
 			TargetBall = nullptr;
-			BlackboardComponent->SetValueAsBool("ChaseBall", false);
+			BlackboardComponent->SetValueAsBool("ShootBall", false);
+			BlackboardComponent->SetValueAsBool("ChaseBall", true);
 		}
 	}
 }
