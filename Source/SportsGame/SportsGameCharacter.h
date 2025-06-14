@@ -13,6 +13,8 @@
 #include "Logging/LogMacros.h"
 #include "SportsGameCharacter.generated.h"
 
+class AEnemy;
+class ABall;
 class UInGameUI;
 class USpringArmComponent;
 class UCameraComponent;
@@ -244,5 +246,51 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* PowerUpEffectClass;
+
+	// Time rewind system
+	UPROPERTY(EditAnywhere)
+	float RewindDuration = 5.0f; // How far back we can rewind (seconds)
+    
+	UPROPERTY(EditAnywhere)
+	float RewindRecordInterval = 0.01f; // How often to record state (seconds)
+
+	// Add this for performance
+	UPROPERTY(EditAnywhere)
+	int MaxRewindFrames = 100; // Limit number of frames stored
+    
+	UPROPERTY(EditAnywhere)
+	UInputAction* RewindAction;
+    
+	// Struct to store recorded data
+	struct FRewindData
+	{
+		FVector Location;
+		FRotator Rotation;
+		FVector Velocity;
+		FVector AngularVelocity;
+		float Timestamp;
+	};
+    
+	TArray<FRewindData> CharacterRewindData;
+	TMap<ABall*, TArray<FRewindData>> BallRewindData;
+	TMap<AEnemy*, TArray<FRewindData>> EnemyRewindData;
+    
+	FTimerHandle RewindRecordTimer;
+	bool bIsRewinding = false;
+	float RewindStartTime = 0.f;
+	// Add to your rewind system variables
+	bool bWasPhysicsEnabled = false;
+	// Add these to your rewind variables
+	EMovementMode PreRewindMovementMode;
+	float PreRewindGravityScale;
+	bool bPreRewindAnimUpdate;
+	EVisibilityBasedAnimTickOption PreRewindAnimTickOption;
+	
+	UFUNCTION()
+	void StartRewind();
+	UFUNCTION()
+	void StopRewind();
+	void RecordRewindData();
+	void ApplyRewindData(float TargetTime);
 };
 

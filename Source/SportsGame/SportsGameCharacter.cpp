@@ -87,7 +87,7 @@ ASportsGameCharacter::ASportsGameCharacter()
 
 	OverlayMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("OverlayMesh"));
 	OverlayMesh->SetupAttachment(GetMesh()); // Attach to body
-	OverlayMesh->SetMasterPoseComponent(GetMesh()); // Sync animation
+	OverlayMesh->SetLeaderPoseComponent(GetMesh());
 	OverlayMesh->SetVisibility(false); // Hide until needed
 	OverlayMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Don't interfere
 
@@ -134,6 +134,9 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInputComponent->BindAction(PowerKickAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PowerKick);
 
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PauseGame);
+
+		EnhancedInputComponent->BindAction(RewindAction, ETriggerEvent::Started, this, &ASportsGameCharacter::StartRewind);
+		EnhancedInputComponent->BindAction(RewindAction, ETriggerEvent::Completed, this, &ASportsGameCharacter::StopRewind);
 
 	}
 	else
@@ -485,7 +488,31 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 			}
 		}
 	}
-
+	if (bIsRewinding)
+	{
+		float CurrentTime = GetWorld()->GetTimeSeconds();
+		float RewindProgress = (CurrentTime - RewindStartTime) / RewindDuration;
+        
+		if (RewindProgress >= 1.0f)
+		{
+			StopRewind();
+		}
+		else
+		{
+			// Use fixed timestep for smoother rewind
+			static const float RewindTickRate = 0.016f; // ~60fps
+			static float AccumulatedTime = 0.f;
+			AccumulatedTime += DeltaSeconds;
+            
+			while (AccumulatedTime >= RewindTickRate)
+			{
+				AccumulatedTime -= RewindTickRate;
+				float TargetTime = FMath::Lerp(RewindStartTime, RewindStartTime - RewindDuration, 
+											  RewindProgress + (RewindTickRate / RewindDuration));
+				ApplyRewindData(TargetTime);
+			}
+		}
+	}
 }
 
 void ASportsGameCharacter::BeginPlay()
@@ -500,7 +527,8 @@ void ASportsGameCharacter::BeginPlay()
 		InGameUI->AddToViewport();
 		InGameUI->SetAccuracyMeterVisible(false);
 	}
-	OverlayMesh->SetSkeletalMesh(GetMesh()->SkeletalMesh); // Use same mesh as base
+	OverlayMesh->SetSkeletalMeshAsset(GetMesh()->GetSkeletalMeshAsset());
+	GetWorld()->GetTimerManager().SetTimer(RewindRecordTimer, this, &ASportsGameCharacter::RecordRewindData, RewindRecordInterval, true);
 
 }
 
@@ -705,6 +733,144 @@ void ASportsGameCharacter::PauseGame()
 			GetWorld()->GetFirstPlayerController()->SetShowMouseCursor(true);
 			GetWorld()->GetFirstPlayerController()->SetInputMode(FInputModeUIOnly());
 			PauseMenu->AddToViewport();
+		}
+	}
+}
+
+void ASportsGameCharacter::StartRewind()
+{
+    if (bIsRewinding || CharacterRewindData.Num() == 0) return;
+    
+    bIsRewinding = true;
+    RewindStartTime = GetWorld()->GetTimeSeconds();
+
+    // Store pre-rewind state
+    bWasPhysicsEnabled = GetMesh()->IsSimulatingPhysics();
+    PreRewindMovementMode = GetCharacterMovement()->MovementMode;
+    PreRewindGravityScale = GetCharacterMovement()->GravityScale;
+    bPreRewindAnimUpdate = GetMesh()->bPauseAnims;
+    PreRewindAnimTickOption = GetMesh()->VisibilityBasedAnimTickOption;
+
+    // Disable physics and movement
+    GetMesh()->SetSimulatePhysics(false);
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    GetCharacterMovement()->DisableMovement();
+    GetCharacterMovement()->StopMovementImmediately();
+    GetCharacterMovement()->SetMovementMode(MOVE_None);
+    GetCharacterMovement()->GravityScale = 0.f;
+    
+    // Pause animation
+    GetMesh()->bPauseAnims = true;
+    GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+    GetMesh()->PutAllRigidBodiesToSleep();
+
+    // Disable controller input
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        PC->SetIgnoreMoveInput(true);
+    }
+
+    // Pause recording
+    GetWorld()->GetTimerManager().PauseTimer(RewindRecordTimer);
+}
+
+void ASportsGameCharacter::StopRewind()
+{
+    if (!bIsRewinding) return;
+    
+    bIsRewinding = false;
+
+    // Restore physics
+    GetMesh()->SetSimulatePhysics(bWasPhysicsEnabled);
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+
+    // Restore movement
+    GetCharacterMovement()->SetMovementMode(PreRewindMovementMode);
+    GetCharacterMovement()->GravityScale = PreRewindGravityScale;
+    GetCharacterMovement()->Velocity = FVector::ZeroVector;
+    GetCharacterMovement()->Activate();
+
+    // Restore animation
+    GetMesh()->bPauseAnims = bPreRewindAnimUpdate;
+    GetMesh()->VisibilityBasedAnimTickOption = PreRewindAnimTickOption;
+
+    // Restore controller input
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        PC->SetIgnoreMoveInput(false);
+    }
+
+    // Position correction
+    FHitResult Hit;
+    float TraceDistance = 200.f;
+    FVector Start = GetActorLocation();
+    FVector End = Start - FVector(0, 0, TraceDistance);
+    
+    if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility))
+    {
+        float HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        SetActorLocation(Hit.Location + FVector(0, 0, HalfHeight + 2.0f), 
+            false, nullptr, ETeleportType::ResetPhysics);
+    }
+
+    // Resume recording
+    GetWorld()->GetTimerManager().UnPauseTimer(RewindRecordTimer);
+}
+
+void ASportsGameCharacter::ApplyRewindData(float TargetTime)
+{
+	// Player rewind - more robust implementation
+	for (int32 i = CharacterRewindData.Num() - 1; i >= 0; i--)
+	{
+		if (CharacterRewindData[i].Timestamp <= TargetTime)
+		{
+			const FRewindData& Data = CharacterRewindData[i];
+            
+			// Order of operations is critical!
+			GetCharacterMovement()->StopMovementImmediately();
+            
+			SetActorRotation(Data.Rotation, ETeleportType::TeleportPhysics);
+			SetActorLocation(Data.Location, false, nullptr, ETeleportType::TeleportPhysics);
+            
+			GetCharacterMovement()->Velocity = Data.Velocity;
+			GetCharacterMovement()->UpdateComponentVelocity();
+            
+			break;
+		}
+	}
+	// Rewind balls - using TMap iterator
+	for (auto It = BallRewindData.CreateIterator(); It; ++It)
+	{
+		ABall* Ball = It->Key;
+		TArray<FRewindData>& DataArray = It->Value;
+        
+		for (int i = DataArray.Num() - 1; i >= 0; i--)
+		{
+			if (DataArray[i].Timestamp <= TargetTime)
+			{
+				Ball->SetActorLocationAndRotation(DataArray[i].Location, DataArray[i].Rotation);
+				Ball->BallMesh->SetPhysicsLinearVelocity(DataArray[i].Velocity);
+				Ball->BallMesh->SetPhysicsAngularVelocityInDegrees(DataArray[i].AngularVelocity);
+				break;
+			}
+		}
+	}
+
+	// Rewind enemies - using TMap iterator
+	for (auto It = EnemyRewindData.CreateIterator(); It; ++It)
+	{
+		AEnemy* Enemy = It->Key;
+		TArray<FRewindData>& DataArray = It->Value;
+        
+		for (int i = DataArray.Num() - 1; i >= 0; i--)
+		{
+			if (DataArray[i].Timestamp <= TargetTime)
+			{
+				Enemy->SetActorLocationAndRotation(DataArray[i].Location, DataArray[i].Rotation);
+				Enemy->GetMesh()->SetPhysicsLinearVelocity(DataArray[i].Velocity);
+				Enemy->GetMesh()->SetPhysicsAngularVelocityInDegrees(DataArray[i].AngularVelocity);
+				break;
+			}
 		}
 	}
 }
