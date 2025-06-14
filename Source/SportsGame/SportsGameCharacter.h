@@ -69,6 +69,8 @@ class ASportsGameCharacter : public ACharacter
 	UPROPERTY(VisibleAnywhere)
 	USkeletalMeshComponent* OverlayMesh;
 
+	UPROPERTY(EditAnywhere)
+	UPointLightComponent* PlayerLight;
 
 	
 public:
@@ -253,27 +255,24 @@ public:
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* PowerUpEffectClass;
 
-	// Time rewind system
-	UPROPERTY(EditAnywhere)
-	float RewindDuration = 5.0f; // How far back we can rewind (seconds)
+	// Time Rewind System
+	UPROPERTY(EditAnywhere, Category="Time Rewind")
+	float RewindDuration = 5.0f;  
     
-	UPROPERTY(EditAnywhere)
-	float RewindRecordInterval = 0.01f; // How often to record state (seconds)
-
-	// Add this for performance
-	UPROPERTY(EditAnywhere)
-	int MaxRewindFrames = 100; // Limit number of frames stored
+	UPROPERTY(EditAnywhere, Category="Time Rewind")
+	float RewindRecordInterval = 0.01f;  
     
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category="Time Rewind")
+	int32 MaxRewindFrames = 100;  
+    
+	UPROPERTY(EditAnywhere, Category="Time Rewind")
 	UInputAction* RewindAction;
     
-	// Struct to store recorded data
-	struct FRewindData
-	{
+	// Rewind Data Storage
+	struct FRewindData {
 		FVector Location;
 		FRotator Rotation;
 		FVector Velocity;
-		FVector AngularVelocity;
 		float Timestamp;
 	};
     
@@ -281,22 +280,25 @@ public:
 	TMap<ABall*, TArray<FRewindData>> BallRewindData;
 	TMap<AEnemy*, TArray<FRewindData>> EnemyRewindData;
     
+	// State Tracking
 	FTimerHandle RewindRecordTimer;
 	bool bIsRewinding = false;
 	float RewindStartTime = 0.f;
-	// Add to your rewind system variables
 	bool bWasPhysicsEnabled = false;
-	// Add these to your rewind variables
-	EMovementMode PreRewindMovementMode;
-	float PreRewindGravityScale;
-	bool bPreRewindAnimUpdate;
-	EVisibilityBasedAnimTickOption PreRewindAnimTickOption;
-	
-	UFUNCTION()
-	void StartRewind();
-	UFUNCTION()
-	void StopRewind();
+    
+	// Functions
+	UFUNCTION() void StartRewind();
+	UFUNCTION() void StopRewind();
 	void RecordRewindData();
 	void ApplyRewindData(float TargetTime);
+	// Add to class variables
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player Glow")
+	UPointLightComponent* LeftFootLight;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player Glow")
+	UPointLightComponent* RightFootLight;
+
+	UPROPERTY(EditAnywhere, Category = "Player Glow")
+	FLinearColor PlayerGlowColor = FLinearColor(0.0f, 0.4f, 1.0f); // Blue
 };
 

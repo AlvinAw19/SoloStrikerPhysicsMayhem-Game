@@ -1,8 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
+#include "Enemy.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
-#include "Enemy.h"
 #include "BrainComponent.h"
 #include "EnemyBTController.h"
 #include "EnemySpawner.h"
@@ -13,7 +13,25 @@
 AEnemy::AEnemy()
 {
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+	// Left foot light
+	LeftFootLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("LeftFootLight"));
+	LeftFootLight->SetupAttachment(GetMesh(), TEXT("ball_l")); 
+	LeftFootLight->SetRelativeLocation(FVector(0, 0, -5));
+	LeftFootLight->SetLightColor(EnemyGlowColor);
+	LeftFootLight->SetIntensity(3500.f); // Slightly brighter than player
+	LeftFootLight->SetAttenuationRadius(150.f);
+	LeftFootLight->SetSourceRadius(15.f);
+	LeftFootLight->SetCastShadows(false);
 
+	// Right foot light
+	RightFootLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("RightFootLight"));
+	RightFootLight->SetupAttachment(GetMesh(), TEXT("ball_r"));
+	RightFootLight->SetRelativeLocation(FVector(0, 0, -5));
+	RightFootLight->SetLightColor(EnemyGlowColor);
+	RightFootLight->SetIntensity(3500.f);
+	RightFootLight->SetAttenuationRadius(150.f);
+	RightFootLight->SetSourceRadius(15.f);
+	RightFootLight->SetCastShadows(false);
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 }
@@ -37,6 +55,10 @@ void AEnemy::BeginPlay()
 void AEnemy::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	float Pulse = 0.6f + FMath::Sin(GetWorld()->GetTimeSeconds() * 2.5f) * 0.4f;
+    
+	if(LeftFootLight) LeftFootLight->SetIntensity(3500.f * Pulse);
+	if(RightFootLight) RightFootLight->SetIntensity(3500.f * Pulse);
 }
 
 // Called to bind functionality to input

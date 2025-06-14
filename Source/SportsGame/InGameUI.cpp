@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "SportsGameCharacter.h"
 #include "InGameUI.h"
+#include "SportsGameCharacter.h"
 #include "Goal.h"
 #include "EngineUtils.h"
 

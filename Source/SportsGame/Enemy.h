@@ -68,5 +68,14 @@ public:
 
 	// void SetPowerLight(bool bActive);
 	// void ActivateEnemyLight(bool bActive);
+	// Add to your class variables
+	// Add to class variables
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy Glow")
+	UPointLightComponent* LeftFootLight;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy Glow")
+	UPointLightComponent* RightFootLight;
+
+	UPROPERTY(EditAnywhere, Category = "Enemy Glow")
+	FLinearColor EnemyGlowColor = FLinearColor(0.6f, 0.0f, 0.9f); // Purple
 };
