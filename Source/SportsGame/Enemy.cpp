@@ -16,7 +16,6 @@ AEnemy::AEnemy()
 
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-
 }
 
 // Called when the game starts or when spawned
@@ -26,6 +25,7 @@ void AEnemy::BeginPlay()
 	Player = Cast<ASportsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
 	Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
     GetCharacterMovement()->bOrientRotationToMovement = true;
+	ActivateEnemyLight(true);
 	AActor* Spawner = UGameplayStatics::GetActorOfClass(GetWorld(), AEnemySpawner::StaticClass());
 	if (Spawner)
 	{
@@ -153,4 +153,19 @@ void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
      Player->AddEXP(EXPAmount);
     }
 
+}
+
+void AEnemy::ActivateEnemyLight(bool bActive)
+{
+	if (PowerLight)
+	{
+		PowerLight->SetIntensity(bActive ? 3000.f : 0.f);
+		PowerLight->SetLightColor(EnemyPowerColor);
+        
+		// Make light pulse for visual distinction
+		if (bActive)
+		{
+			PowerLight->SetLightFunctionFadeDistance(1000.f);
+		}
+	}
 }

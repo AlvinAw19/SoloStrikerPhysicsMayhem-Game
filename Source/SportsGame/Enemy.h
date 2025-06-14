@@ -59,4 +59,14 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AIcePack> IcePackClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Power Light")
+	UPointLightComponent* PowerLight;
+
+	UPROPERTY(EditAnywhere, Category = "Power Light")
+	FLinearColor EnemyPowerColor = FLinearColor(0.5f, 0.0f, 0.8f); // Dark purple
+
+	void SetPowerLight(bool bActive);
+	void ActivateEnemyLight(bool bActive);
+
 };
