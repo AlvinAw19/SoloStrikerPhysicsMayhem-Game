@@ -518,7 +518,7 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 void ASportsGameCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	ActivatePlayerLight(true);
+	// ActivatePlayerLight(true);
 
 	// Create and show in-game UI
 	if(InGameUIClass)
@@ -533,20 +533,20 @@ void ASportsGameCharacter::BeginPlay()
 	GetWorld()->GetTimerManager().SetTimer(RewindRecordTimer, this, &ASportsGameCharacter::RecordRewindData, RewindRecordInterval, true);
 
 }
-void ASportsGameCharacter::ActivatePlayerLight(bool bActive)
-{
-	if (PowerLight)
-	{
-		PowerLight->SetIntensity(bActive ? 3000.f : 0.f);
-		PowerLight->SetLightColor(PlayerPowerColor);
+// void ASportsGameCharacter::ActivatePlayerLight(bool bActive)
+// {
+// 	if (PowerLight)
+// 	{
+// 		PowerLight->SetIntensity(bActive ? 3000.f : 0.f);
+// 		PowerLight->SetLightColor(PlayerPowerColor);
         
-		// Optional pulsing effect
-		if (bActive)
-		{
-			PowerLight->SetLightFunctionMaterial(nullptr); // Remove if you had any light functions
-		}
-	}
-}
+// 		// Optional pulsing effect
+// 		if (bActive)
+// 		{
+// 			PowerLight->SetLightFunctionMaterial(nullptr); // Remove if you had any light functions
+// 		}
+// 	}
+// }
 
 void ASportsGameCharacter::ReduceStamina(float Amount)
 {

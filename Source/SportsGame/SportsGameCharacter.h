@@ -195,11 +195,11 @@ public:
 	UPROPERTY(EditAnywhere)
 	TArray<UMaterialInterface*> OriginalMaterials; // Store original materials
 	// Add to existing power light variables
-	UPROPERTY(EditAnywhere, Category = "Power Light")
-	FLinearColor PlayerPowerColor = FLinearColor(0.2f, 0.5f, 1.0f); // Light blue
+	// UPROPERTY(EditAnywhere, Category = "Power Light")
+	// FLinearColor PlayerPowerColor = FLinearColor(0.2f, 0.5f, 1.0f); // Light blue
 
-	// Add to public functions
-	void ActivatePlayerLight(bool bActive);
+	// // Add to public functions
+	// void ActivatePlayerLight(bool bActive);
 	
 	// =============================
 	//     Precision Strike System
