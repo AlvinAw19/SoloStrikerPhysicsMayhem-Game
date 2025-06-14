@@ -64,4 +64,24 @@ public:
 	bool bBallIsPowerKicked;
 	UPROPERTY()
 	float BallPowerKickTimeRemaining;
+	UPROPERTY()
+	TArray<FTransform> GroundActorTransforms; // For ground object positions
+
+	UPROPERTY()
+	TArray<float> GroundFrostValues; // Stores the "Frost" parameter value for each ground piece
+
+	UPROPERTY()
+	bool bHasPowerKickSaved = false;
+
+	UPROPERTY()
+	float PowerKickRemainingTimeSaved = 0.0f;
+
+	UPROPERTY()
+	FLinearColor PowerGlowColorSaved;
+
+	UPROPERTY()
+	bool bIsPowerKickTimerActiveSaved = false;
+
+	UPROPERTY()
+	float PowerKickTotalTimeSaved = 25.0f; // Default to your 25-second duration
 };

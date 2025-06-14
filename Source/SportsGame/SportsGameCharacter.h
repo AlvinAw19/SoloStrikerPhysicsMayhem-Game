@@ -169,7 +169,7 @@ public:
 	bool bHasPowerKick = false;
 	// Power kick timer
 	float PowerKickRemainingTime = 0.f;
-	const float PowerKickTotalTime = 20.f;
+	float PowerKickTotalTime = 20.f;
 	bool bIsPowerKickTimerActive = false;
 	FTimerHandle PowerKickTimerHandle;
 

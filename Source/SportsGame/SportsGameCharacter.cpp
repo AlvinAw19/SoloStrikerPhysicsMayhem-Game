@@ -666,10 +666,20 @@ void ASportsGameCharacter::AcquirePowerKick()
 	GetWorld()->GetTimerManager().ClearTimer(PowerKickTimerHandle);
     
 	bHasPowerKick = true;
-	bIsPowerKickTimerActive = true;
-	PowerKickRemainingTime = PowerKickTotalTime;
+	// Only reset timer if not loading from save
+	if (!bIsPowerKickTimerActive)
+	{
+		PowerKickRemainingTime = PowerKickTotalTime;
+		bIsPowerKickTimerActive = true;
+	}
+	// bIsPowerKickTimerActive = true;
+	// PowerKickRemainingTime = PowerKickTotalTime;
 
-    
+	// Update UI
+	if (InGameUI)
+	{
+		InGameUI->UpdatePowerKickCountdownSlider(PowerKickRemainingTime, PowerKickTotalTime);
+	}
 	// Apply glow to materials
 	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{

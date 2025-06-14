@@ -51,6 +51,12 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 			SaveGame->EnemyMeshLocations.Add(CurrentEnemy->GetMesh()->GetComponentLocation());
 			SaveGame->EnemyMeshVelocities.Add(CurrentEnemy->GetMesh()->GetComponentVelocity());
 		}
+		// Save power kick state
+		SaveGame->PowerKickTotalTimeSaved = PlayerCharacter->PowerKickTotalTime;
+		SaveGame->bHasPowerKickSaved = PlayerCharacter->bHasPowerKick;
+		SaveGame->PowerKickRemainingTimeSaved = PlayerCharacter->PowerKickRemainingTime;
+		SaveGame->PowerGlowColorSaved = PlayerCharacter->PowerGlowColor;
+		SaveGame->bIsPowerKickTimerActiveSaved = PlayerCharacter->bIsPowerKickTimerActive;
 	}
 
 	ASportsGameState* SportsGameGameState = GetGameState<ASportsGameState>();
@@ -88,6 +94,33 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 			SaveGame->TrapdoorPhysicsStates.Add(Trapdoor->LeftDoor->IsSimulatingPhysics());
 		}
 	}
+	// In the Save function
+	TArray<AActor*> GroundActors;
+	UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName("Ice"), GroundActors); // Get all ice-able ground
+    
+	for (AActor* GroundActor : GroundActors)
+	{
+		SaveGame->GroundActorTransforms.Add(GroundActor->GetTransform());
+    
+		// Save the frost value from the material
+		float FrostValue = 0.0f; // Default to no frost
+		TArray<UStaticMeshComponent*> MeshComponents;
+		GroundActor->GetComponents<UStaticMeshComponent>(MeshComponents);
+    
+		for (UStaticMeshComponent* MeshComp : MeshComponents)
+		{
+			for (int32 i = 0; i < MeshComp->GetNumMaterials(); i++)
+			{
+				UMaterialInstanceDynamic* DynMat = Cast<UMaterialInstanceDynamic>(MeshComp->GetMaterial(i));
+				if (DynMat && DynMat->GetScalarParameterValue(FName("Frost"), FrostValue))
+				{
+					break; // Found our frost value
+				}
+			}
+		}
+    
+		SaveGame->GroundFrostValues.Add(FrostValue);
+	}
 }
 
 void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
@@ -120,6 +153,40 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 			     }
 		     }
 		}
+    	// In the Load function's power kick section:
+    	if (LoadedGame->bHasPowerKickSaved)
+    	{
+    		PlayerCharacter->bHasPowerKick = true;
+    		PlayerCharacter->PowerKickTotalTime = LoadedGame->PowerKickTotalTimeSaved;
+    		PlayerCharacter->PowerKickRemainingTime = LoadedGame->PowerKickRemainingTimeSaved;
+    		PlayerCharacter->PowerGlowColor = LoadedGame->PowerGlowColorSaved;
+    		PlayerCharacter->bIsPowerKickTimerActive = LoadedGame->bIsPowerKickTimerActiveSaved;
+
+    		// Reactivate effects first
+    		PlayerCharacter->AcquirePowerKick();
+
+    		// Then handle timer
+    		if (PlayerCharacter->PowerKickRemainingTime > 0)
+    		{
+    			PlayerCharacter->GetWorld()->GetTimerManager().ClearTimer(PlayerCharacter->PowerKickTimerHandle);
+    			PlayerCharacter->GetWorld()->GetTimerManager().SetTimer(
+					PlayerCharacter->PowerKickTimerHandle,
+					PlayerCharacter,
+					&ASportsGameCharacter::RemovePowerKick,
+					PlayerCharacter->PowerKickRemainingTime,
+					false
+				);
+    		}
+
+    		// Force immediate UI update
+    		if (PlayerCharacter->InGameUI)
+    		{
+    			PlayerCharacter->InGameUI->UpdatePowerKickCountdownSlider(
+					PlayerCharacter->PowerKickRemainingTime,
+					PlayerCharacter->PowerKickTotalTime
+				);
+    		}
+    	}
     }
 	ASportsGameState* SportsGameGameState = GetGameState<ASportsGameState>();
 	if(SportsGameGameState)
@@ -205,6 +272,42 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 					Ball->PowerKickTimeRemaining,
 					false // not looping
 				);
+			}
+		}
+	}
+	// In the Load function
+	TArray<AActor*> GroundActors;
+	UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName("Ice"), GroundActors);
+
+	for (int32 i = 0; i < GroundActors.Num() && i < LoadedGame->GroundActorTransforms.Num(); i++)
+	{
+		AActor* GroundActor = GroundActors[i];
+		GroundActor->SetActorTransform(LoadedGame->GroundActorTransforms[i]);
+    
+		if (LoadedGame->GroundFrostValues.IsValidIndex(i))
+		{
+			float FrostValue = LoadedGame->GroundFrostValues[i];
+        
+			TArray<UStaticMeshComponent*> MeshComponents;
+			GroundActor->GetComponents<UStaticMeshComponent>(MeshComponents);
+        
+			for (UStaticMeshComponent* MeshComp : MeshComponents)
+			{
+				for (int32 j = 0; j < MeshComp->GetNumMaterials(); j++)
+				{
+					UMaterialInterface* MatInterface = MeshComp->GetMaterial(j);
+					UMaterialInstanceDynamic* DynMat = Cast<UMaterialInstanceDynamic>(MatInterface);
+                
+					if (!DynMat)
+					{
+						DynMat = MeshComp->CreateAndSetMaterialInstanceDynamic(j);
+					}
+                
+					if (DynMat)
+					{
+						DynMat->SetScalarParameterValue(FName("Frost"), FrostValue);
+					}
+				}
 			}
 		}
 	}
