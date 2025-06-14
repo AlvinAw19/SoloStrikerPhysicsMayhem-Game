@@ -37,7 +37,7 @@ public:
 
 	// Radius of the power kick effect
 	UPROPERTY(EditAnywhere)
-	float PowerKickEffectRadius = 300.0f;
+	float PowerKickEffectRadius = 5000.0f;
 
 	// Duration the power kick effect lasts
 	UPROPERTY(EditAnywhere)
@@ -45,7 +45,7 @@ public:
 
 	// Triggers the shockwave effect
 	UFUNCTION()
-	void ActivatePowerKick(float Radius = 300.0f, float Duration = 3.0f);
+	void ActivatePowerKick(float Radius = 5000.0f, float Duration = 3.0f);
 	
 	// Applies effect to nearby enemies
 	UFUNCTION()

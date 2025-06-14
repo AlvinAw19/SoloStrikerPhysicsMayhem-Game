@@ -326,6 +326,8 @@ void ASportsGameCharacter::SprintStart()
 			SprintEffectComponent->SetAsset(SprintEffectClass);
 			SprintEffectComponent->SetRelativeLocation(FVector(0.f, 0.f, -90.f)); // Position around feet
 			SprintEffectComponent->Activate(true);
+			UNiagaraComponent* SpawnedEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SprintEffectClass, GetActorLocation(), GetActorRotation());
+			SpawnedEffect->SetColorParameter(FName("User.HangingParticulatesColor"), FLinearColor::MakeRandomColor());
 		}
 	}
 }
@@ -446,6 +448,44 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 			RemovePowerKick();
 		}
 	}
+
+	if (bHasPowerKick)
+	{
+		TArray<AActor*> NearbyActors;
+		UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName("Ice"), NearbyActors);
+
+		for (AActor* Actor : NearbyActors)
+		{
+			if (!Actor) continue;
+
+			if (FVector::Dist(Actor->GetActorLocation(), GetActorLocation()) < 200.f)
+			{
+				TArray<UStaticMeshComponent*> MeshComponents;
+				Actor->GetComponents<UStaticMeshComponent>(MeshComponents);
+
+				for (UStaticMeshComponent* MeshComp : MeshComponents)
+				{
+					int32 NumMaterials = MeshComp->GetNumMaterials();
+					for (int i = 0; i < NumMaterials; i++)
+					{
+						UMaterialInterface* Mat = MeshComp->GetMaterial(i);
+						UMaterialInstanceDynamic* DynMat = Cast<UMaterialInstanceDynamic>(Mat);
+
+						if (!DynMat)
+						{
+							DynMat = MeshComp->CreateAndSetMaterialInstanceDynamic(i);
+						}
+
+						if (DynMat)
+						{
+							DynMat->SetScalarParameterValue(FName("Frost"), 0.5f); // fire
+						}
+					}
+				}
+			}
+		}
+	}
+
 }
 
 void ASportsGameCharacter::BeginPlay()
@@ -593,8 +633,12 @@ void ASportsGameCharacter::AcquirePowerKick()
 	
 	if (PowerUpEffectComponent && PowerUpEffectClass)
 	{
-		PowerUpEffectComponent->SetAsset(PowerUpEffectClass);
-		PowerUpEffectComponent->Activate(true);
+		if (PowerUpEffectComponent && PowerUpEffectClass)
+		{
+			PowerUpEffectComponent->SetAsset(PowerUpEffectClass);
+			PowerUpEffectComponent->SetColorParameter(FName("User.OrbitColour"), FLinearColor(20.0f, 1.214f, 0.0f, 1.0f));
+			PowerUpEffectComponent->Activate(true);
+		}
 	}
     
 	// Set 20-second timer
