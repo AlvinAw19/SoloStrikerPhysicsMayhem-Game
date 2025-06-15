@@ -163,7 +163,7 @@ public:
 	UPROPERTY(EditAnywhere)
 	float PowerKickPower = 10000.0f;
 	UPROPERTY(EditAnywhere)
-	float PowerKickRadius = 300.0f;
+	float PowerKickRadius = 750.0f;
 	// Power kick state
 	UPROPERTY(EditAnywhere)
 	bool bHasPowerKick = false;
