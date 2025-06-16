@@ -9,6 +9,11 @@
 2. **Caps Lock** - Power Kick (only available after collecting a power-up).  
   - When activated (indicated by an orange glow around the player), Pressing Caps Lock launches the ball with powerful shot that interacts with enemies using physics.
 
+3 **R Key** - Time Rewind (unlimited use)
+  - Allows the player to rewind gameplay by up to 5 seconds.
+  - Rewinds the position and state of the player, enemies, and the ball simultaneously.
+  - Useful for undoing a missed shot, escaping danger, or reattempting a better move.
+
 ---
 
 ## Mechanics & Features
@@ -27,6 +32,16 @@
   - While active, pressing **Caps Lock** performs a Power Kick:
     - Launches the ball with extreme force.
     - Any enemies in the path are knocked back with physics-based impulse and their gravity is temporarily disabled.
+
+### Second Core Mechanics
+
+3. **Time Rewind**:
+  - Provides a second chance for the player to undo recent actions.
+  - Hold R to rewind time by up to 5 seconds.
+  - During rewind, the player, the ball, and enemy positions are reversed based on historical data stored every frame.
+  - Useful for correcting missed shots, avoiding danger, or repositioning.
+
+---
 
 ### Physics Mechanics
 
@@ -70,8 +85,28 @@
 2. **Jump Points**:  
   - Certain paths include jump links, allowing AI enemies to traverse gaps and reach elevated platforms.
 
+3. **Enemy New Behavior - Shoot Ball**:
+  - Shoot the Ball toward the nearest goal if in position and is within distance threshold.
+
 ---
 
+### Dynamic Material
+  The Fire Ground effect is a dynamic material applied to nearby floors (with its actor tagged with
+  "Ice") when the player collects a power up item and has the power kick ability. When active, it
+  causes the floor tiles near the player to visually transform, switching from a normal ground, or an icy
+  ground to a scorched, fire, red burned surface, leaving a burning trail.
+
+---
+
+### Niagara Particle Effect
+
+1. Sprint Ghost Trail: 
+Activated during sprinting, leaves behind ghost-like afterimages of the player to indicate high speed.
+
+2. Power Up Fire Human Torch: 
+When a power-up is active, the player is engulfed in flame particles, with orbiting fireballs and enhanced glow.
+
+---
 ### References
 OpenArt AI is used to generate the background images and logo in main menu
 Prompt used is cute robots, football game, robots flying around 
