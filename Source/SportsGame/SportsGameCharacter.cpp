@@ -25,6 +25,7 @@ DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 //////////////////////////////////////////////////////////////////////////
 // ASportsGameCharacter
 
+// Constructor - Sets up default properties and components
 ASportsGameCharacter::ASportsGameCharacter()
 {
 	// Set size for collision capsule
@@ -114,6 +115,7 @@ ASportsGameCharacter::ASportsGameCharacter()
 //////////////////////////////////////////////////////////////////////////
 // Input
 
+// Called when controller changes - Sets up input mapping
 void ASportsGameCharacter::NotifyControllerChanged()
 {
 	Super::NotifyControllerChanged();
@@ -128,6 +130,7 @@ void ASportsGameCharacter::NotifyControllerChanged()
 	}
 }
 
+// Sets up all input bindings for player actions
 void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	// Set up action bindings
@@ -150,9 +153,9 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInputComponent->BindAction(UseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::Use);
 		// Power Kick
 		EnhancedInputComponent->BindAction(PowerKickAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PowerKick);
-
+		// Pause
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &ASportsGameCharacter::PauseGame);
-
+		// Time Rewind
 		EnhancedInputComponent->BindAction(RewindAction, ETriggerEvent::Started, this, &ASportsGameCharacter::StartRewind);
 		EnhancedInputComponent->BindAction(RewindAction, ETriggerEvent::Completed, this, &ASportsGameCharacter::StopRewind);
 
@@ -163,8 +166,19 @@ void ASportsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 	}
 }
 
+// Handles kicking logic for both normal and precision kicks
 void ASportsGameCharacter::Kick()
 {
+	// Precision kick mode:
+	// - Slows down time when near goal
+	// - Uses accuracy meter for shot power
+	// - Adds curve to ball trajectory
+    
+	// Normal kick mode:
+	// - Basic kick with cooldown
+	// - Can hit balls and enemies
+	// - Applies physics impulses
+	
 	// If we are currently in precision mode and have a valid target ball
 	if (bInPrecisionMode && PrecisionTargetBall)
 	{
@@ -333,8 +347,13 @@ void ASportsGameCharacter::Kick()
 	}
 }
 
+// Starts sprinting if player has stamina
 void ASportsGameCharacter::SprintStart()
 {
+	// Increases movement speed
+	// Activates sprint VFX
+	// Begins stamina drain
+	
 	if (!bIsSprinting && CurrentStamina > 0)
 	{
 		GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
@@ -353,9 +372,13 @@ void ASportsGameCharacter::SprintStart()
 	}
 }
 
-
+// Stops sprinting and starts stamina recovery
 void ASportsGameCharacter::SprintEnd()
 {
+	// Resets movement speed
+	// Deactivates sprint VFX
+	// Starts stamina regen after cooldown
+	
 	if (bIsSprinting)
 	{
 		GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
@@ -371,9 +394,13 @@ void ASportsGameCharacter::SprintEnd()
 	}
 }
 
-
+// Handles interaction with objects in the world
 void ASportsGameCharacter::Use()
 {
+	// Performs line trace in camera direction
+	// Detects interactable objects
+	// Calls interact on hit objects
+	
 	FVector Start = GetActorLocation();
 	FVector End = Start + GetFollowCamera()->GetForwardVector() * UseDistance;
 
@@ -414,6 +441,7 @@ void ASportsGameCharacter::Use()
 	}
 }
 
+// Begins stamina regeneration process
 void ASportsGameCharacter::StartStaminaRegen()
 {
 	if (!bIsSprinting)
@@ -422,24 +450,43 @@ void ASportsGameCharacter::StartStaminaRegen()
     }
 }
 
+// Main update function called every frame
 void ASportsGameCharacter::Tick(float DeltaSeconds)
 {
+	// Handles:
+	// - Footlight pulsing effect
+	// - UI distance updates
+	// - Stamina management
+	// - Kick cooldown
+	// - Accuracy meter oscillation
+	// - Power kick timer
+	// - Ground fire effect during power kick
+	// - Time rewind logic
+	
 	Super::Tick(DeltaSeconds);
+
+	// === Player Glow Light Pulsing ===
+	// Make foot lights pulse based on sine wave for visual feedback (during power up)
 	float Pulse = 0.7f + FMath::Sin(GetWorld()->GetTimeSeconds() * 2.f) * 0.3f;
-    
 	if(LeftFootLight) LeftFootLight->SetIntensity(3000.f * Pulse);
 	if(RightFootLight) RightFootLight->SetIntensity(3000.f * Pulse);
-	// Update distance-to-goal UI every frame
-	InGameUI -> UpdateDistanceValues();
 	
+	// === Update In-Game UI Distance Display ===
+	InGameUI -> UpdateDistanceValues();
+
+	// === Stamina Consumption While Sprinting ===
 	if(bIsSprinting)
     {
 		ReduceStamina(StaminaRate * DeltaSeconds);
     }
+
+	// === Stamina Regeneration ===
     if(bIsStaminaRegen)
     {
     	ReduceStamina(-StaminaRate * DeltaSeconds *2);
     }
+	
+	// === Kick Cooldown Timer Update ===
     if(CurrentKickTimer < KickCooldown)
     {
     	CurrentKickTimer += DeltaSeconds;
@@ -472,7 +519,8 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 			RemovePowerKick();
 		}
 	}
-
+	
+	// === Power Kick: Environmental Ground Interaction ===
 	if (bHasPowerKick)
 	{
 		TArray<AActor*> NearbyActors;
@@ -481,7 +529,8 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 		for (AActor* Actor : NearbyActors)
 		{
 			if (!Actor) continue;
-
+			
+			// If close enough to the player
 			if (FVector::Dist(Actor->GetActorLocation(), GetActorLocation()) < 200.f)
 			{
 				TArray<UStaticMeshComponent*> MeshComponents;
@@ -494,12 +543,12 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 					{
 						UMaterialInterface* Mat = MeshComp->GetMaterial(i);
 						UMaterialInstanceDynamic* DynMat = Cast<UMaterialInstanceDynamic>(Mat);
-
+						// If not dynamic, create one
 						if (!DynMat)
 						{
 							DynMat = MeshComp->CreateAndSetMaterialInstanceDynamic(i);
 						}
-
+						// Set frostiness to indicate ground on fire
 						if (DynMat)
 						{
 							DynMat->SetScalarParameterValue(FName("Frost"), 0.5f); // fire
@@ -509,22 +558,29 @@ void ASportsGameCharacter::Tick(float DeltaSeconds)
 			}
 		}
 	}
+	// === Rewind State Update ===
 	if (bIsRewinding) {
+
+		// Determine how far into the rewind we are
 		float RewindProgress = (GetWorld()->GetTimeSeconds() - RewindStartTime) / RewindDuration;
-        
+
+		// If done, stop rewind
 		if (RewindProgress >= 1.0f) {
 			StopRewind();
 		} else {
+			// Compute target rewind timestamp using linear interpolation
 			float TargetTime = FMath::Lerp(
 				RewindStartTime, 
 				RewindStartTime - RewindDuration, 
 				RewindProgress
 			);
+			// Move player, enemies, and ball back to that point in time
 			ApplyRewindData(TargetTime);
 		}
 	}
 }
 
+// Initial setup when game begins
 void ASportsGameCharacter::BeginPlay()
 {
 	Super::BeginPlay();
@@ -548,22 +604,7 @@ void ASportsGameCharacter::BeginPlay()
 	);
 }
 
-
-// void ASportsGameCharacter::ActivatePlayerLight(bool bActive)
-// {
-// 	if (PowerLight)
-// 	{
-// 		PowerLight->SetIntensity(bActive ? 3000.f : 0.f);
-// 		PowerLight->SetLightColor(PlayerPowerColor);
-        
-// 		// Optional pulsing effect
-// 		if (bActive)
-// 		{
-// 			PowerLight->SetLightFunctionMaterial(nullptr); // Remove if you had any light functions
-// 		}
-// 	}
-// }
-
+// Modifies stamina value (positive or negative)
 void ASportsGameCharacter::ReduceStamina(float Amount)
 {
 	CurrentStamina = FMath::Clamp(CurrentStamina - Amount,0, MaxStamina);
@@ -581,37 +622,29 @@ void ASportsGameCharacter::ReduceStamina(float Amount)
 	}
 }
 
+// Temporarily stuns the player
 void ASportsGameCharacter::StartStun()
 {
 	bIsStunned = true;
 	GetWorld()->GetTimerManager().SetTimer(StunHandle, this, &ASportsGameCharacter::EndStun, 2);
 }
 
+
+// Ends player stun state
 void ASportsGameCharacter::EndStun()
 {
 	bIsStunned = false;
 }
 
+// Power kick ability
 void ASportsGameCharacter::PowerKick()
 {
+	// Only works when power-up is active
+	// Stronger than normal kick
+	// Affects larger area
+	// Special effects on ball/enemies
+	
 	if (!bHasPowerKick) return;
-	// if (PowerUpEffectClass)
-	// {
-	// 	UNiagaraComponent* PowerUpEffect = UNiagaraFunctionLibrary::SpawnSystemAttached(
-	// 		PowerUpEffectClass,
-	// 		GetCapsuleComponent(),              // Attach to the Capsule Component
-	// 		NAME_None,                          // Or use a custom socket name if needed
-	// 		FVector::ZeroVector,                // Offset position
-	// 		FRotator::ZeroRotator,              // Offset rotation
-	// 		EAttachLocation::SnapToTarget,      // Use component's origin
-	// 		true                                // Auto destroy
-	// 	);
-	// 	if (PowerUpEffect)
-	// 	{
-	// 		PowerUpEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
-	// 	}
-	// }
-
 
 	// Use forward vector to define the hit area in front of player
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
@@ -653,8 +686,14 @@ void ASportsGameCharacter::PowerKick()
 	}
 }
 
+// Activates power kick ability
 void ASportsGameCharacter::AcquirePowerKick()
 {
+	// Enables power kick state
+	// Applies visual effects (glow, particles)
+	// Starts countdown timer
+	// Caches original materials
+	
 	if (!GetMesh()) return;
 	// Cache original materials if this is the first time
 	if (OriginalMaterials.Num() == 0)
@@ -672,8 +711,6 @@ void ASportsGameCharacter::AcquirePowerKick()
 		PowerKickRemainingTime = PowerKickTotalTime;
 		bIsPowerKickTimerActive = true;
 	}
-	// bIsPowerKickTimerActive = true;
-	// PowerKickRemainingTime = PowerKickTotalTime;
 
 	// Update UI
 	if (InGameUI)
@@ -690,14 +727,12 @@ void ASportsGameCharacter::AcquirePowerKick()
 	}
 	if (OverlayMaterial && OverlayMesh)
 	{
-		OverlayMesh->SetMaterial(0, OverlayMaterial); // Fire or glow material
-		OverlayMesh->SetMaterial(1, OverlayMaterial); // Fire or glow material
+		OverlayMesh->SetMaterial(0, OverlayMaterial); // Fire material
+		OverlayMesh->SetMaterial(1, OverlayMaterial); // Fire material
 		OverlayMesh->SetVisibility(true);
 	}
-
-
-
-	// // Trigger VFX and lighting
+	
+	// Trigger VFX and lighting
 	PowerLight->SetIntensity(5000.f);
 	if (PowerUpEffect) PowerParticles->Activate(true);
 	
@@ -721,35 +756,45 @@ void ASportsGameCharacter::AcquirePowerKick()
 	);
 }
 
+// Deactivates power kick ability
 void ASportsGameCharacter::RemovePowerKick()
 {
+	// Clears power kick state
+	// Removes visual effects
+	// Restores original materials
+	
 	if (!GetMesh()) return;
-    
+	
+	// === Clear Power Kick Flags ===
 	bHasPowerKick = false;
 	bIsPowerKickTimerActive = false;
-	// In RemovePowerKick()
+
+	// === Stop Niagara Visual Effects ===
 	if (PowerUpEffectComponent)
 	{
 		PowerUpEffectComponent->Deactivate();
 	}
+	
+	// === Restore Original Materials to Mesh ===
 	for (int32 i = 0; i < OriginalMaterials.Num(); i++)
 	{
 		GetMesh()->SetMaterial(i, OriginalMaterials[i]);
 	}
-
+	
+	// === Hide and Clear Overlay Visual Mesh ===
 	if (OverlayMesh)
 	{
 		OverlayMesh->SetVisibility(false);
-		OverlayMesh->SetMaterial(0, nullptr); // Clear if needed
-		OverlayMesh->SetMaterial(1, nullptr); // Clear if needed
+		OverlayMesh->SetMaterial(0, nullptr); 
+		OverlayMesh->SetMaterial(1, nullptr); 
 	}
-
-    
-	// Turn off effects
+	
+	// === Disable Glow + Fire Effects ===
 	PowerLight->SetIntensity(0);
 	PowerParticles->Deactivate();
 }
 
+// Grants experience points to player
 void ASportsGameCharacter::AddEXP(int EXPToAdd)
 {
 	CurrentEXP += EXPToAdd;
@@ -764,6 +809,7 @@ void ASportsGameCharacter::AddEXP(int EXPToAdd)
 	InGameUI->UpdateValues();
 }
 
+// Pauses the game and shows pause menu
 void ASportsGameCharacter::PauseGame()
 {
 	if(!UGameplayStatics::IsGamePaused(GetWorld()))
@@ -779,7 +825,12 @@ void ASportsGameCharacter::PauseGame()
 	}
 }
 
+// Starts time rewind effect
 void ASportsGameCharacter::StartRewind() {
+	// Begins rewinding player/enemies/ball
+	// Freezes current physics
+	// Pauses recording new rewind data
+	
 	if (bIsRewinding || CharacterRewindData.Num() == 0) return;
     
 	bIsRewinding = true;
@@ -800,7 +851,13 @@ void ASportsGameCharacter::StartRewind() {
 	GetWorld()->GetTimerManager().PauseTimer(RewindRecordTimer);
 }
 
+// Stops time rewind effect
 void ASportsGameCharacter::StopRewind() {
+	// Ends rewind state
+	// Restores physics
+	// Resumes normal gameplay
+	// Resumes recording rewind data
+	
 	if (!bIsRewinding) return;
     
 	bIsRewinding = false;
@@ -829,6 +886,7 @@ void ASportsGameCharacter::StopRewind() {
 	GetWorld()->GetTimerManager().UnPauseTimer(RewindRecordTimer);
 }
 
+// Moves player back to recorded state at TargetTime
 void ASportsGameCharacter::ApplyRewindData(float TargetTime)
 {
     // --- 1. Rewind PLAYER ---
@@ -838,7 +896,6 @@ void ASportsGameCharacter::ApplyRewindData(float TargetTime)
         {
             const FRewindData& Data = CharacterRewindData[i];
             
-            // Critical order of operations:
             // 1. Stop movement first
             GetCharacterMovement()->StopMovementImmediately();
             
@@ -906,8 +963,16 @@ void ASportsGameCharacter::ApplyRewindData(float TargetTime)
     }
 }
 
+// Records current state for time rewind system
 void ASportsGameCharacter::RecordRewindData()
 {
+	// Captures snapshots of:
+	// - Player state
+	// - All balls in level
+	// - All enemies in level
+	// Maintains circular buffer of recent states
+	// Cleans up old data
+	
     if (bIsRewinding) return;
 
     const float CurrentTime = GetWorld()->GetTimeSeconds();
@@ -1025,6 +1090,7 @@ void ASportsGameCharacter::RecordRewindData()
     }
 }
 
+// Handles movement input (WASD/gamepad)
 void ASportsGameCharacter::Move(const FInputActionValue& Value)
 {
 	// input is a Vector2D
@@ -1048,6 +1114,7 @@ void ASportsGameCharacter::Move(const FInputActionValue& Value)
 	}
 }
 
+// Handles look input (mouse/gamepad)
 void ASportsGameCharacter::Look(const FInputActionValue& Value)
 {
 	// input is a Vector2D

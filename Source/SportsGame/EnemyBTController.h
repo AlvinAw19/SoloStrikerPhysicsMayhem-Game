@@ -54,12 +54,16 @@ public:
 
 	void UpdateStunCheck();
 	void StunPlayer();
+
+	// The ball this enemy is currently targeting for shooting
 	UPROPERTY()
 	ABall* TargetBall;
 
+	// Maximum distance at which the enemy will attempt to shoot at the goal
 	UPROPERTY(EditAnywhere)
 	float ShootDistanceThreshold = 3000.0f;
 
+	// Checks conditions and performs ball shooting if appropriate
 	UFUNCTION()
 	void CheckAndShootBall();
 };

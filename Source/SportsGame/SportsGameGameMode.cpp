@@ -26,11 +26,13 @@ void ASportsGameGameMode::BeginPlay()
 	GetWorld()->OnWorldBeginPlay.AddUObject(this, &ASportsGameGameMode::PostBeginPlay);
 }
 
+// Saves all relevant game state to the save game object
 void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 {
 	ASportsGameCharacter* PlayerCharacter = Cast<ASportsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
 	if (PlayerCharacter && SaveGame)
 	{
+		// Basic player stats
 		SaveGame->PlayerPosition = PlayerCharacter->GetActorLocation();
 		SaveGame->PlayerRotation = PlayerCharacter->GetActorRotation();
 		SaveGame->PlayerCurrentStamina = PlayerCharacter->CurrentStamina;
@@ -39,7 +41,8 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 		SaveGame->PlayerCurrentEXP = PlayerCharacter->CurrentEXP;
 		SaveGame->PlayerEXPToLevel = PlayerCharacter->EXPToLevel;
 		SaveGame->PlayerCurrentKickCooldown = PlayerCharacter->CurrentKickTimer;
-		
+
+		// Save all enemy states
 		TArray<AActor*> Enemies;
 		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
 		for (int i = 0; i < Enemies.Num(); i++)
@@ -51,7 +54,7 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 			SaveGame->EnemyMeshLocations.Add(CurrentEnemy->GetMesh()->GetComponentLocation());
 			SaveGame->EnemyMeshVelocities.Add(CurrentEnemy->GetMesh()->GetComponentVelocity());
 		}
-		// Save power kick state
+		// Save power kick ability state
 		SaveGame->PowerKickTotalTimeSaved = PlayerCharacter->PowerKickTotalTime;
 		SaveGame->bHasPowerKickSaved = PlayerCharacter->bHasPowerKick;
 		SaveGame->PowerKickRemainingTimeSaved = PlayerCharacter->PowerKickRemainingTime;
@@ -59,6 +62,7 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 		SaveGame->bIsPowerKickTimerActiveSaved = PlayerCharacter->bIsPowerKickTimerActive;
 	}
 
+	// Save game score state
 	ASportsGameState* SportsGameGameState = GetGameState<ASportsGameState>();
 	if(SportsGameGameState && SaveGame)
 	{
@@ -66,7 +70,7 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 		SaveGame->SavedEnemyScore = SportsGameGameState->EnemyScore;
 	}
 
-	// In the Save function, after saving other actors
+    // Save ball state
 	TArray<AActor*> Balls;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABall::StaticClass(), Balls);
 	if(Balls.Num() > 0 && SaveGame)
@@ -94,7 +98,8 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 			SaveGame->TrapdoorPhysicsStates.Add(Trapdoor->LeftDoor->IsSimulatingPhysics());
 		}
 	}
-	// In the Save function
+	
+    // Save ground material states
 	TArray<AActor*> GroundActors;
 	UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName("Ice"), GroundActors); // Get all ice-able ground
     
@@ -114,7 +119,7 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 				UMaterialInstanceDynamic* DynMat = Cast<UMaterialInstanceDynamic>(MeshComp->GetMaterial(i));
 				if (DynMat && DynMat->GetScalarParameterValue(FName("Frost"), FrostValue))
 				{
-					break; // Found our frost value
+					break; 
 				}
 			}
 		}
@@ -123,11 +128,14 @@ void ASportsGameGameMode::Save(USportsGameSaveGame* SaveGame)
 	}
 }
 
+// Loads all game state from the save game object
 void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 {
+	// Load player state
 	ASportsGameCharacter* PlayerCharacter = Cast<ASportsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
     if (PlayerCharacter && LoadedGame)
     {
+    	// Basic player stats
 	     PlayerCharacter->SetActorLocationAndRotation(LoadedGame->PlayerPosition, LoadedGame->PlayerRotation);
 	     PlayerCharacter->KickPower = LoadedGame->PlayerKickPower;
 	     PlayerCharacter->CurrentStamina = LoadedGame->PlayerCurrentStamina;
@@ -136,6 +144,8 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 	     PlayerCharacter->EXPToLevel = LoadedGame->PlayerEXPToLevel;
     	 PlayerCharacter->CurrentKickTimer = LoadedGame->PlayerCurrentKickCooldown;
 	     PlayerCharacter->InGameUI->UpdateValues();
+
+    	// Load enemy states
 	     for (int i = 0; i < LoadedGame->EnemyLocations.Num(); i++)
 	     {
 		     FActorSpawnParameters SpawnParameters;
@@ -153,7 +163,8 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 			     }
 		     }
 		}
-    	// In the Load function's power kick section:
+    	
+        // Load power kick ability state
     	if (LoadedGame->bHasPowerKickSaved)
     	{
     		PlayerCharacter->bHasPowerKick = true;
@@ -178,7 +189,7 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 				);
     		}
 
-    		// Force immediate UI update
+            // Update UI
     		if (PlayerCharacter->InGameUI)
     		{
     			PlayerCharacter->InGameUI->UpdatePowerKickCountdownSlider(
@@ -188,13 +199,15 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
     		}
     	}
     }
+
+	// Load game score state
 	ASportsGameState* SportsGameGameState = GetGameState<ASportsGameState>();
 	if(SportsGameGameState)
 	{
 		SportsGameGameState->PlayerScore = LoadedGame->SavedPlayerScore;
 		SportsGameGameState->EnemyScore = LoadedGame->SavedEnemyScore;
     
-		// Update UI if needed
+		// Update UI 
 		if(PlayerCharacter && PlayerCharacter->InGameUI)
 		{
 			PlayerCharacter->InGameUI->UpdateValues();
@@ -237,7 +250,7 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 		}
 	}
 
-	// In the Load function, after loading other actors
+    // Load ball state
 	TArray<AActor*> Balls;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABall::StaticClass(), Balls);
 	if(Balls.Num() > 0 && LoadedGame)
@@ -250,7 +263,7 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 			Ball->bIsPowerKicked = LoadedGame->bBallIsPowerKicked;
 			Ball->PowerKickTimeRemaining = LoadedGame->BallPowerKickTimeRemaining;
         
-			// Handle power kick state if needed
+			// Handle power kick state 
 			if(Ball->bIsPowerKicked && Ball->PowerKickTimeRemaining > 0)
 			{
 				// Restart the power kick effect
@@ -258,8 +271,8 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 					Ball->PowerKickTimerHandle, 
 					Ball, 
 					&ABall::AffectNearbyEnemies, 
-					0.1f, // interval
-					true // looping
+					0.1f, 
+					true 
 				);
             
 				// Set timer to end the power kick
@@ -270,12 +283,13 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 						Ball->GetWorld()->GetTimerManager().ClearTimer(Ball->PowerKickTimerHandle);
 					},
 					Ball->PowerKickTimeRemaining,
-					false // not looping
+					false 
 				);
 			}
 		}
 	}
-	// In the Load function
+	
+    // Load ground material states
 	TArray<AActor*> GroundActors;
 	UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName("Ice"), GroundActors);
 
@@ -287,7 +301,8 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 		if (LoadedGame->GroundFrostValues.IsValidIndex(i))
 		{
 			float FrostValue = LoadedGame->GroundFrostValues[i];
-        
+			
+			// Apply frost value to all materials on ground actor
 			TArray<UStaticMeshComponent*> MeshComponents;
 			GroundActor->GetComponents<UStaticMeshComponent>(MeshComponents);
         
@@ -313,6 +328,7 @@ void ASportsGameGameMode::Load(USportsGameSaveGame* LoadedGame)
 	}
 }
 
+// Called after BeginPlay to handle save game loading
 void ASportsGameGameMode::PostBeginPlay()
 {
 	USportsGameGameInstance* GameInstance = Cast<USportsGameGameInstance>(GetGameInstance());

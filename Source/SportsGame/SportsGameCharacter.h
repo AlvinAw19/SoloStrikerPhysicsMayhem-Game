@@ -54,21 +54,22 @@ class ASportsGameCharacter : public ACharacter
 	UInputAction* LookAction;
 
 	// Niagara system component for power kick aura
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "VFX", meta = (AllowPrivateAccess = "true"))
 	UNiagaraComponent* SprintEffectComponent;
 
 	// Niagara system component for power kick aura
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "VFX", meta = (AllowPrivateAccess = "true"))
 	UNiagaraComponent* PowerUpEffectComponent;
 
 	// Material to apply to the overlay mesh during power-up
 	UPROPERTY(EditAnywhere)
 	UMaterialInterface* OverlayMaterial;
 
-	// Overlay mesh for effects like fire, power aura, etc.
-	UPROPERTY(VisibleAnywhere)
+	// Overlay mesh for effects like fire, power aura niagara particle effect
+	UPROPERTY(EditAnywhere)
 	USkeletalMeshComponent* OverlayMesh;
 
+	// Light component for player light
 	UPROPERTY(EditAnywhere)
 	UPointLightComponent* PlayerLight;
 
@@ -196,13 +197,7 @@ public:
 	FLinearColor PowerGlowColor = FLinearColor(1.0f, 0.65f, 0.0f, 1.0f);
 	UPROPERTY(EditAnywhere)
 	TArray<UMaterialInterface*> OriginalMaterials; // Store original materials
-	// Add to existing power light variables
-	// UPROPERTY(EditAnywhere, Category = "Power Light")
-	// FLinearColor PlayerPowerColor = FLinearColor(0.2f, 0.5f, 1.0f); // Light blue
 
-	// // Add to public functions
-	// void ActivatePlayerLight(bool bActive);
-	
 	// =============================
 	//     Precision Strike System
 	// =============================
@@ -249,55 +244,89 @@ public:
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* KickEffectClass;
 	
+	// Niagara system used for the sprinting trail effect 
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* SprintEffectClass;
-
+	
+	// Niagara system used for power-up visual effect
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* PowerUpEffectClass;
 
-	// Time Rewind System
+	// =============================
+	//     Time Rewind System
+	// =============================
+	// Total duration (in seconds) that the player and game objects can rewind
 	UPROPERTY(EditAnywhere, Category="Time Rewind")
 	float RewindDuration = 5.0f;  
-    
+
+	// Time interval (in seconds) between each frame capture for rewind
 	UPROPERTY(EditAnywhere, Category="Time Rewind")
 	float RewindRecordInterval = 0.01f;  
-    
+
+	// Maximum number of frames stored for rewind history
 	UPROPERTY(EditAnywhere, Category="Time Rewind")
 	int32 MaxRewindFrames = 100;  
-    
+
+	// Input action bound to triggering rewind
 	UPROPERTY(EditAnywhere, Category="Time Rewind")
 	UInputAction* RewindAction;
     
-	// Rewind Data Storage
+	// ========== Rewind Data Storage ==========
+	// Structure to hold positional and velocity data for rewind purposes
 	struct FRewindData {
-		FVector Location;
-		FRotator Rotation;
-		FVector Velocity;
-		float Timestamp;
+		FVector Location;	// Character or object's position
+		FRotator Rotation;	// Rotation at recorded frame
+		FVector Velocity;	// Movement velocity at the time
+		float Timestamp;	// Game time when the frame was recorded
 	};
-    
+	
+	// Array of rewind frames for the player character
 	TArray<FRewindData> CharacterRewindData;
+	
+	// Map storing rewind frames for each active ball
 	TMap<ABall*, TArray<FRewindData>> BallRewindData;
+	
+	// Map storing rewind frames for each tracked enemy
 	TMap<AEnemy*, TArray<FRewindData>> EnemyRewindData;
-    
-	// State Tracking
+
+	// ========== Rewind State Tracking ==========
+	// Timer used to continuously record rewind frames at intervals
 	FTimerHandle RewindRecordTimer;
+
+	// Whether the rewind is currently active
 	bool bIsRewinding = false;
+
+	// The time when the rewind started (used to calculate reverse playback)
 	float RewindStartTime = 0.f;
+
+	// Used to store whether physics was enabled before rewind began
 	bool bWasPhysicsEnabled = false;
     
-	// Functions
-	UFUNCTION() void StartRewind();
-	UFUNCTION() void StopRewind();
+	// ========== Rewind Functions ==========
+	// Called to begin rewinding gameplay (recording pauses, actors move backwards)
+	UFUNCTION()
+	void StartRewind();
+	
+	// Called to stop rewind and return to normal game state
+	UFUNCTION()
+	void StopRewind();
+	
+	// Captures a snapshot of all necessary actors (player, enemies, ball) for rewind
 	void RecordRewindData();
+	
+	// Rewinds all tracked actors to a specified point in time
 	void ApplyRewindData(float TargetTime);
-	// Add to class variables
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player Glow")
+	
+	// ========== Aesthetic: Foot Glow Light ==========
+	// Light component attached to the player's left foot (used in power-up visual)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player Glow")
 	UPointLightComponent* LeftFootLight;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player Glow")
+	// Light component attached to the player's right foot
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player Glow")
 	UPointLightComponent* RightFootLight;
 
+	// The color used for both foot lights (blue glow when powered up)
 	UPROPERTY(EditAnywhere, Category = "Player Glow")
 	FLinearColor PlayerGlowColor = FLinearColor(0.0f, 0.4f, 1.0f); // Blue
 };

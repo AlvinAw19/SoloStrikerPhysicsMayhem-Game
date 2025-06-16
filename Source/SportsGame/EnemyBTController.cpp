@@ -150,6 +150,7 @@ void AEnemyBTController::StunPlayer()
 	}
 }
 
+// Ball shooting logic
 void AEnemyBTController::CheckAndShootBall()
 {
 	if (!TargetBall || !GetPawn()) return;

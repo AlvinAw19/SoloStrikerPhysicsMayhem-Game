@@ -18,7 +18,7 @@ AEnemy::AEnemy()
 	LeftFootLight->SetupAttachment(GetMesh(), TEXT("ball_l")); 
 	LeftFootLight->SetRelativeLocation(FVector(0, 0, -5));
 	LeftFootLight->SetLightColor(EnemyGlowColor);
-	LeftFootLight->SetIntensity(3500.f); // Slightly brighter than player
+	LeftFootLight->SetIntensity(3500.f); 
 	LeftFootLight->SetAttenuationRadius(150.f);
 	LeftFootLight->SetSourceRadius(15.f);
 	LeftFootLight->SetCastShadows(false);
@@ -176,18 +176,3 @@ void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
     }
 
 }
-
-// void AEnemy::ActivateEnemyLight(bool bActive)
-// {
-// 	if (PowerLight)
-// 	{
-// 		PowerLight->SetIntensity(bActive ? 3000.f : 0.f);
-// 		PowerLight->SetLightColor(EnemyPowerColor);
-        
-// 		// Make light pulse for visual distinction
-// 		if (bActive)
-// 		{
-// 			PowerLight->SetLightFunctionFadeDistance(1000.f);
-// 		}
-// 	}
-// }
