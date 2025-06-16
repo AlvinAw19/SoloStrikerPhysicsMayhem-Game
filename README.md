@@ -33,14 +33,6 @@
     - Launches the ball with extreme force.
     - Any enemies in the path are knocked back with physics-based impulse and their gravity is temporarily disabled.
 
-### Second Core Mechanics
-
-3. **Time Rewind**:
-  - Provides a second chance for the player to undo recent actions.
-  - Hold R to rewind time by up to 5 seconds.
-  - During rewind, the player, the ball, and enemy positions are reversed based on historical data stored every frame.
-  - Useful for correcting missed shots, avoiding danger, or repositioning.
-
 ---
 
 ### Physics Mechanics
@@ -87,6 +79,47 @@
 
 3. **Enemy New Behavior - Shoot Ball**:
   - Shoot the Ball toward the nearest goal if in position and is within distance threshold.
+
+---
+
+### Second Core Mechanics
+
+1. **Time Rewind**:
+  - Provides a second chance for the player to undo recent actions.
+  - Hold R to rewind time by up to 5 seconds.
+  - During rewind, the player, the ball, and enemy positions are reversed based on historical data stored every frame.
+  - Useful for correcting missed shots, avoiding danger, or repositioning.
+
+---
+
+### New AI Behaviour
+
+1. **Enemy New Behavior - Shoot Ball**:
+  - Enemy can now Shoot the Ball toward the nearest goal if in position and is within distance threshold.
+
+---
+
+### Saving and Loading
+1. Player Data (ASportsGameCharacter):
+The system remembers the player's kick strength via PlayerKickPower and maintains any gameplay upgrades. The PlayerCurrentKickCooldown value is also preserved to ensure balanced gameplay upon reload.
+
+2. Game State (ASportsGameState):
+The player's score is saved using SavedPlayerScore, while the opponent's score is saved using SavedEnemyScore.
+
+3. Trapdoor State (ATrapdoor):
+The positions and rotations of both the left and right trapdoors are stored using TrapdoorLeftDoorTransforms and TrapdoorRightDoorTransforms. The activation state of their physics simulation is tracked with TrapdoorPhysicsStates, ensuring their behavior is restored accurately.
+
+4. Enemy State (AEnemy):
+Enemy positions and rotations are preserved using EnemyLocations and EnemyRotations. The ragdoll state of each enemy is saved via EnemyRagdollStates, while EnemyMeshLocations and EnemyMeshVelocities maintain the precise mesh positions and movement to retain ragdoll accuracy during rewinds or loads.
+
+5. Ball State (ABall):
+The ball's current position and velocity are saved with BallLocation and BallVelocity, ensuring consistent physics behavior. The special power kick state is preserved via bBallIsPowerKicked, and the remaining effect duration is stored in BallPowerKickTimeRemaining.
+
+6. Environmental State (AActor):
+The positions of ground objects are saved using GroundActorTransforms. Surface-related effects, such as ice or fire, are maintained via GroundFrostValues.
+
+7. Player Power-Up State (ASportsGameCharacter):
+If the player had an active power kick, this is saved with bHasPowerKickSaved. The time remaining for the effect is stored with PowerKickRemainingTimeSaved, and the associated glow effect is preserved with PowerGlowColorSaved. Additionally, the system remembers whether the power kick timer was active (bIsPowerKickTimerActiveSaved) and stores the original total duration via PowerKickTotalTimeSaved.
 
 ---
 
